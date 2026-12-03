@@ -4,9 +4,16 @@ import Icon from '../../islands/Icon';
 import { errorText, longDay, slotLabel, pad } from '../../lib/api';
 import { api, Btn, Drawer, D, Confirm, useToast, BOOKING_STATUS, SOURCE, fmtDT } from '../ui';
 
+// kilka usług w jednym polu „A, B” — kolejność jak w ustawieniach, nieznane wpisy zostają na końcu
+const svcList = (v?: string) => (v ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+const toggleSvc = (v: string | undefined, sv: string, all: string[]) => {
+  const cur = svcList(v); const next = cur.includes(sv) ? cur.filter((x) => x !== sv) : [...cur, sv];
+  return [...all.filter((x) => next.includes(x)), ...next.filter((x) => !all.includes(x))].join(', ');
+};
+
 export type BookingDraft = {
   id?: string; day: string; hour: number | null; station: number | null;
-  service?: string; name?: string; phone?: string; car?: string; wheel_size?: string; notes?: string; internal_note?: string;
+  service?: string; name?: string; phone?: string; email?: string; car?: string; wheel_size?: string; notes?: string; internal_note?: string;
   status?: string; source?: string; ref?: string; created_at?: string; client_id?: string | null;
 };
 
@@ -100,11 +107,12 @@ export default function BookingDrawer({ draft, onClose, onSaved }: { draft: Book
           <D className="form-grid">
             <div className="field"><label>Imię i nazwisko</label><input className="input" value={f.name ?? ''} onChange={set('name')} /></div>
             <div className="field"><label>Telefon</label><input className="input" type="tel" value={f.phone ?? ''} onChange={set('phone')} /></div>
-            <div className="field full"><label>Usługa</label>
+            <div className="field full"><label>E-mail</label><input className="input" type="email" value={f.email ?? ''} onChange={set('email')} placeholder="np. anna@gmail.com" /></div>
+            <div className="field full"><label>Usługi</label>
               <input className="input" list="svc-list" value={f.service ?? ''} onChange={set('service')} placeholder="np. Wymiana opon" />
               <datalist id="svc-list">{(st?.services ?? []).map((s: string) => <option key={s} value={s} />)}</datalist>
               <div className="chips" style={{ marginTop: 4 }}>
-                {(st?.services ?? []).map((s: string) => <button type="button" key={s} className="chip" style={{ padding: '7px 12px', fontSize: '.8rem' }} aria-pressed={f.service === s} onClick={() => setF({ ...f, service: s })}>{s}</button>)}
+                {(st?.services ?? []).map((s: string) => <button type="button" key={s} className="chip" style={{ padding: '7px 12px', fontSize: '.8rem' }} aria-pressed={svcList(f.service).includes(s)} onClick={() => setF({ ...f, service: toggleSvc(f.service, s, st?.services ?? []) })}>{s}</button>)}
               </div>
             </div>
             <div className="field"><label>Auto</label><input className="input" value={f.car ?? ''} onChange={set('car')} placeholder="np. Audi A4" /></div>

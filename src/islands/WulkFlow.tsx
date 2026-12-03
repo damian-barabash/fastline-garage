@@ -6,7 +6,7 @@ import { SITE, WULK_SERVICES } from '../lib/config';
 
 type Slot = { hour: number; free: number };
 type Day = { day: string; open: boolean; available: boolean; slots: Slot[] };
-type Done = { ref: string; day: string; hour: number; service: string; name: string };
+type Done = { ref: string; day: string; hour: number; service: string; name: string; email?: string };
 
 const ease = [0.22, 1, 0.36, 1] as const;
 export const stepAnim = {
@@ -41,7 +41,9 @@ export default function WulkFlow({ onStep, onClose }: { onStep?: (n: number) => 
   const [loading, setLoading] = useState(true);
   const [day, setDay] = useState<string | null>(null);
   const [hour, setHour] = useState<number | null>(null);
-  const [form, setForm] = useState({ name: '', phone: '', service: '', car: '', wheel: '', notes: '', hp: '' });
+  const [form, setForm] = useState({ name: '', phone: '', email: '', car: '', wheel: '', notes: '', hp: '' });
+  const [picked, setPicked] = useState<string[]>([]);
+  const toggle = (sv: string) => { setPicked((p) => (p.includes(sv) ? p.filter((x) => x !== sv) : [...p, sv])); setErr(''); };
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<Done | null>(null);
@@ -98,11 +100,11 @@ export default function WulkFlow({ onStep, onClose }: { onStep?: (n: number) => 
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.service) return setErr('Wybierz rodzaj usługi.');
+    if (!picked.length) return setErr('Wybierz co najmniej jedną usługę.');
     setBusy(true); setErr('');
     try {
       const r: Done = await rpc('public_book', {
-        p_day: day, p_hour: hour, p_name: form.name, p_phone: form.phone, p_service: form.service,
+        p_day: day, p_hour: hour, p_name: form.name, p_phone: form.phone, p_email: form.email, p_services: services.filter((x) => picked.includes(x)),
         p_car: form.car, p_wheel_size: form.wheel, p_notes: form.notes, p_hp: form.hp,
       });
       setDone(r);
@@ -203,7 +205,7 @@ export default function WulkFlow({ onStep, onClose }: { onStep?: (n: number) => 
       {step === 1 && day && hour !== null && (
         <motion.form key="form" {...stepAnim} onSubmit={submit} noValidate={false}>
           <h2 className="bk-h">Twoje dane</h2>
-          <p className="bk-sub">Potrzebujemy tylko imienia, telefonu i rodzaju usługi.</p>
+          <p className="bk-sub">Imię, telefon, e-mail i usługi — możesz zaznaczyć kilka.</p>
           <div className="picked">
             <Icon name="calendar" />
             <span><b>{longDay(day)}</b> · {slotLabel(hour)}</span>
@@ -219,14 +221,21 @@ export default function WulkFlow({ onStep, onClose }: { onStep?: (n: number) => 
               <input id="w-phone" className="input" required type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={set('phone')} placeholder="np. 600 100 200" />
             </div>
             <div className="field full">
-              <span className="label">Rodzaj usługi</span>
-              <div className="chips" role="group" aria-label="Rodzaj usługi">
-                {services.map((s) => (
-                  <motion.button type="button" key={s} className="chip" aria-pressed={form.service === s} whileTap={{ scale: 0.93 }}
-                    onClick={() => { setForm({ ...form, service: s }); setErr(''); }}>
-                    {s}
-                  </motion.button>
-                ))}
+              <label htmlFor="w-email">E-mail</label>
+              <input id="w-email" className="input" required type="email" inputMode="email" autoComplete="email" value={form.email} onChange={set('email')} placeholder="np. anna@gmail.com" />
+            </div>
+            <div className="field full">
+              <span className="label">Usługi <span className="opt">(możesz wybrać kilka)</span></span>
+              <div className="chips" role="group" aria-label="Usługi">
+                {services.map((s) => {
+                  const on = picked.includes(s);
+                  return (
+                    <motion.button type="button" key={s} className="chip chip-check" aria-pressed={on} whileTap={{ scale: 0.93 }} onClick={() => toggle(s)}>
+                      <span className="tick" aria-hidden="true">{on && <motion.svg viewBox="0 0 24 24" initial={{ scale: 0 }} animate={{ scale: 1 }}><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></motion.svg>}</span>
+                      {s}
+                    </motion.button>
+                  );
+                })}
               </div>
             </div>
             <div className="field">
@@ -267,7 +276,8 @@ export default function WulkFlow({ onStep, onClose }: { onStep?: (n: number) => 
             {[
               ['Data', longDay(done.day)],
               ['Godzina', slotLabel(done.hour)],
-              ['Usługa', done.service],
+              [done.service.includes(',') ? 'Usługi' : 'Usługa', done.service],
+              ...(done.email ? [['E-mail', done.email]] : []),
               ['Adres', `Fastline Garage, ${SITE.street}, ${SITE.postal} ${SITE.city}`],
             ].map(([k, v], i) => (
               <motion.div key={k} initial={{ opacity: 0, x: -14 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.35 + i * 0.07 }}>
