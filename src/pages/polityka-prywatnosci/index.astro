@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import { SITE } from '../../lib/config';
+---
+<Base title="Polityka prywatności | Fastline Garage" description="Zasady przetwarzania danych osobowych w Fastline Garage w Zgierzu.">
+  <section class="block top-gap">
+    <div class="wrap"><div class="prose">
+      <h1 class="h2" style="margin-bottom:28px">Polityka prywatności</h1>
+      <p>Administratorem danych osobowych przekazywanych przez formularze na stronie {SITE.url.replace('https://', '')} jest Fastline Garage, {SITE.street}, {SITE.postal} {SITE.city} (kontakt: <a href={`mailto:${SITE.email}`}>{SITE.email}</a>, tel. {SITE.phone}).</p>
+      <h2>Jakie dane zbieramy</h2>
+      <p>Imię, numer telefonu lub adres e-mail, dane samochodu (marka, model, rok, rozmiar kół) oraz treść wiadomości — tylko te, które podasz w formularzu rezerwacji lub zapytania.</p>
+      <h2>W jakim celu</h2>
+      <p>Wyłącznie w celu umówienia i obsługi wizyty w warsztacie oraz kontaktu w tej sprawie (art. 6 ust. 1 lit. b RODO), a w przypadku firm — w celu przygotowania oferty współpracy (art. 6 ust. 1 lit. f RODO).</p>
+      <h2>Jak długo</h2>
+      <p>Przez czas potrzebny do obsługi wizyty i rozliczeń, nie dłużej niż wymagają tego przepisy prawa.</p>
+      <h2>Twoje prawa</h2>
+      <p>Masz prawo dostępu do swoich danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, przeniesienia oraz wniesienia sprzeciwu, a także skargi do Prezesa UODO. Napisz do nas: <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+      <h2>Pliki cookies</h2>
+      <p>Strona nie używa cookies analitycznych ani marketingowych. Mapa Google ładuje się dopiero po kliknięciu.</p>
+    </div></div>
+  </section>
+</Base>

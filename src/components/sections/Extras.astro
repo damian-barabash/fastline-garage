@@ -1,0 +1,26 @@
+---
+import { Image } from 'astro:assets';
+import a from '../../assets/photos/street-night.jpg';
+import b from '../../assets/photos/hatchback-night.jpg';
+import Icon from '../Icon.astro';
+const items = [
+  { img: a, alt: 'Samochód nocą na ulicy', title: 'Door-to-door', text: 'Odbieramy auto spod domu lub pracy i odwozimy je po serwisie.' },
+  { img: b, alt: 'Samochód zaparkowany pod latarnią', title: 'Samochód zastępczy', text: 'Jeździsz dalej, kiedy Twoje auto jest u nas w naprawie.' },
+];
+---
+<section class="block" aria-label="Dla kierowców">
+  <div class="wrap">
+    <div class="extras-row">
+      {items.map((it) => (
+        <a class="x-card" href="/rezerwacja/?typ=mechanika" data-book="mechanika">
+          <div class="x-photo px" data-px="12"><Image src={it.img} alt={it.alt} widths={[600, 1000, 1400]} sizes="(max-width: 800px) 100vw, 50vw" format="webp" quality={68} /></div>
+          <div class="x-body">
+            <h3 class="h2">{it.title}</h3>
+            <p>{it.text}</p>
+          </div>
+          <span class="x-go" aria-hidden="true"><Icon name="arrowUR" /></span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>

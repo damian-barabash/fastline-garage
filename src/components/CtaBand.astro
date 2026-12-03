@@ -1,0 +1,15 @@
+---
+import Icon from './Icon.astro';
+import { SITE } from '../lib/config';
+interface Props { title?: string; type?: string }
+const { title = 'Umów wizytę w Fastline Garage', type = '' } = Astro.props;
+---
+<section class="cta-band">
+  <div class="wrap cta-inner">
+    <h2 class="h2">{title}</h2>
+    <div class="acts">
+      <a class="btn btn-lg btn-white" href={`/rezerwacja/${type ? `?typ=${type}` : ''}`} data-book={type}>Zarezerwuj wizytę <Icon name="chev" class="arrow" /></a>
+      <a class="btn btn-lg btn-line" href={SITE.phoneHref}><Icon name="phone" />{SITE.phone}</a>
+    </div>
+  </div>
+</section>

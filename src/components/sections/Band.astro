@@ -1,0 +1,13 @@
+---
+import { Image } from 'astro:assets';
+import img from '../../assets/photos/brake-disc.jpg';
+---
+<section class="band" data-band aria-label="Sprzęt warsztatu">
+  <div class="band-photo"><Image src={img} alt="Tarcza i zacisk hamulcowy" widths={[800, 1400, 2000, 2400]} sizes="100vw" format="webp" quality={70} /></div>
+  <div class="band-shade" aria-hidden="true"></div>
+  <div class="wrap band-text">
+    <p class="band-line" data-band-line="-0.6">Nowe maszyny.</p>
+    <p class="band-line" data-band-line="0">Godzinne terminy.</p>
+    <p class="band-line" data-band-line="0.6">Jeden grafik dla strony i&nbsp;telefonu.</p>
+  </div>
+</section>

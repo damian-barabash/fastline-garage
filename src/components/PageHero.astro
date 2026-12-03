@@ -1,0 +1,20 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props { title: string; lead: string; image: ImageMetadata; crumb: string }
+const { title, lead, image, crumb } = Astro.props;
+---
+<section class="hero page-hero">
+  <div class="hero-stage" data-hero>
+    <Image class="hero-img mono" src={image} alt="" widths={[800, 1600, 2400]} sizes="100vw" loading="eager" fetchpriority="high" format="webp" quality={66} />
+  </div>
+  <div class="hero-shade" aria-hidden="true"></div>
+  <div class="wrap hero-inner" data-hero-text>
+    <div class="hero-body hero-in">
+      <nav class="crumbs" aria-label="Okruszki"><a href="/">Start</a><span>/</span><span aria-current="page">{crumb}</span></nav>
+      <h1>{title}</h1>
+      <p class="lead">{lead}</p>
+      <div class="hero-ctas"><slot /></div>
+    </div>
+  </div>
+</section>

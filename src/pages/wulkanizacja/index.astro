@@ -1,0 +1,38 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Wulkanizacja from '../../components/sections/Wulkanizacja.astro';
+import Faq from '../../components/Faq.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Icon from '../../components/Icon.astro';
+import img from '../../assets/photos/tires-stack.jpg';
+import { faqSchema, crumbsSchema, serviceSchema } from '../../lib/schema';
+const faq: [string, string][] = [
+  ['Jak zarezerwować wymianę opon w Zgierzu?', 'Kliknij „Zarezerwuj wizytę”, wybierz Wulkanizację, a potem dzień i godzinę w kalendarzu. Podajesz imię, telefon i rodzaj usługi — rezerwacja od razu trafia do naszego grafiku.'],
+  ['Ile trwa wizyta na wulkanizacji?', 'Każdy termin to 60 minut. Rezerwacje przyjmujemy od 8:00 do 16:00 — pierwszy termin to 8:00–9:00, ostatni 15:00–16:00.'],
+  ['Czy przechowujecie opony?', 'Tak. Oferujemy sezonowe przechowywanie opon i kół. Wybierz usługę „Przechowywanie opon” przy rezerwacji albo dopisz to w uwagach.'],
+  ['Co zrobić ze zużytymi oponami?', 'Zajmiemy się utylizacją zużytego ogumienia. Wystarczy zaznaczyć to przy rezerwacji lub powiedzieć na miejscu.'],
+  ['Czy mogę umówić wizytę telefonicznie?', 'Oczywiście — zadzwoń pod 696 696 948. Telefon i strona korzystają z jednego grafiku, więc nikt nie zajmie Twojego stanowiska.'],
+];
+const services = ['Wymiana opon', 'Wymiana kompletnych kół', 'Wyważanie kół', 'Naprawa opon', 'Sezonowe przechowywanie opon', 'Utylizacja zużytego ogumienia'];
+---
+<Base
+  title="Wulkanizacja Zgierz — wymiana opon, wyważanie, przechowalnia | Fastline Garage"
+  description="Wulkanizacja w Zgierzu z rezerwacją online: wymiana opon i kół, wyważanie, naprawa opon, sezonowe przechowywanie i utylizacja. Terminy 60 min, 8:00–16:00."
+  schema={[faqSchema(faq), crumbsSchema('Wulkanizacja', '/wulkanizacja/'), serviceSchema('Wulkanizacja', '/wulkanizacja/', services)]}
+>
+  <PageHero title="Wulkanizacja w Zgierzu" crumb="Wulkanizacja" image={img}
+    lead="Wymiana opon i kół, wyważanie, naprawy, przechowalnia i utylizacja. Termin wybierasz sam — online, w kilka sekund.">
+    <a class="btn btn-lg" href="/rezerwacja/?typ=wulkanizacja" data-book="wulkanizacja">Wybierz termin <Icon name="chev" class="arrow" /></a>
+  </PageHero>
+  <section class="block"><div class="wrap"><Wulkanizacja wide showMore={false} /></div></section>
+  <section class="block tight">
+    <div class="wrap cards-3">
+      <div class="card"><h3 class="h3">Rezerwacja przez całą dobę</h3><p>Kalendarz pokazuje tylko wolne godziny. Po potwierdzeniu widzisz podsumowanie z datą, godziną i adresem.</p></div>
+      <div class="card"><h3 class="h3">Nowe maszyny</h3><p>Nowy sprzęt do montażu i wyważania kół, także dużych i niskoprofilowych.</p></div>
+      <div class="card"><h3 class="h3">60 minut na stanowisku</h3><p>Planujemy wizyty tak, żeby nie było kolejki. Przyjeżdżasz na swoją godzinę.</p></div>
+    </div>
+  </section>
+  <Faq items={faq} />
+  <CtaBand title="Wolne terminy czekają" type="wulkanizacja" />
+</Base>

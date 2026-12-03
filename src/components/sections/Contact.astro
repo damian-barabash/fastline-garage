@@ -1,0 +1,43 @@
+---
+import Icon from '../Icon.astro';
+import { SITE } from '../../lib/config';
+interface Props { asH1?: boolean }
+const { asH1 = false } = Astro.props;
+const H = asH1 ? 'h1' : 'h2';
+---
+<section class={`paper contact-sec ${asH1 ? 'top-gap' : ''}`} id="kontakt" aria-labelledby="contact-title">
+  <div class="wrap contact">
+    <div class="contact-info" itemscope itemtype="https://schema.org/AutoRepair">
+      <H id="contact-title" class="h2">Kontakt i dojazd</H>
+      <p class="contact-name" itemprop="name">Fastline Garage</p>
+      <a class="contact-addr" href={SITE.mapsUrl} target="_blank" rel="noopener" itemprop="address" itemscope itemtype="https://schema.org/PostalAddress"><span itemprop="streetAddress">{SITE.street}</span>,<br /><span itemprop="postalCode">{SITE.postal}</span> <span itemprop="addressLocality">{SITE.city}</span></a>
+      <div class="contact-lines">
+        <a href={SITE.phoneHref} itemprop="telephone">Tel. {SITE.phone}</a>
+        <a href={`mailto:${SITE.email}`} itemprop="email">{SITE.email}</a>
+      </div>
+      <p class="muted">Rezerwacje wulkanizacji: {SITE.hours}</p>
+      <div class="contact-acts">
+        <a class="btn btn-lg" href="/rezerwacja/" data-book>Zarezerwuj wizytę</a>
+        <a class="btn btn-ghost btn-lg" href={SITE.mapsUrl} target="_blank" rel="noopener"><Icon name="pin" />Nawiguj</a>
+      </div>
+    </div>
+    <div class="map" id="mapBox">
+      <button class="map-load" type="button" id="mapLoad" aria-label="Pokaż mapę dojazdu">
+        <span class="pin"><Icon name="pin" /></span>
+        <b>Pokaż mapę</b>
+        <span>Mapa Google ładuje się po kliknięciu</span>
+      </button>
+    </div>
+  </div>
+</section>
+<script define:vars={{ src: SITE.mapsEmbed }}>
+  const box = document.getElementById('mapBox');
+  const btn = document.getElementById('mapLoad');
+  btn?.addEventListener('click', () => {
+    if (!box || box.querySelector('iframe')) return;
+    const f = document.createElement('iframe');
+    f.src = src; f.loading = 'lazy'; f.title = 'Mapa dojazdu do Fastline Garage'; f.referrerPolicy = 'no-referrer-when-downgrade';
+    box.appendChild(f);
+    btn.remove();
+  });
+</script>

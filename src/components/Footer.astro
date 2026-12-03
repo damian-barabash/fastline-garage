@@ -1,0 +1,43 @@
+---
+import { SITE } from '../lib/config';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <img src="/brand/logo-horizontal.svg" alt="Fastline Garage" width="196" height="50" loading="lazy" style="height:42px;width:auto" />
+        <p class="muted" style="max-width:32ch;margin:20px 0 24px">Mechanika i wulkanizacja w Zgierzu. Dla kierowców i flot firmowych.</p>
+        <a class="btn" href="/rezerwacja/" data-book>Zarezerwuj wizytę</a>
+      </div>
+      <div>
+        <h4>Kontakt</h4>
+        <ul class="big-contact">
+          <li><a href={SITE.phoneHref}>Tel. {SITE.phone}</a></li>
+          <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Adres</h4>
+        <ul>
+          <li><a href={SITE.mapsUrl} target="_blank" rel="noopener">{SITE.street}<br />{SITE.postal} {SITE.city}</a></li>
+          <li class="muted">Rezerwacje: {SITE.hours}</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Oferta</h4>
+        <ul>
+          <li><a href="/wulkanizacja/">Wulkanizacja</a></li>
+          <li><a href="/mechanika/">Mechanika</a></li>
+          <li><a href="/floty/">Obsługa flot</a></li>
+          <li><a href="/cennik/">Cennik wulkanizacji</a></li>
+          <li><a href="/kontakt/">Kontakt i dojazd</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="bottom">
+      <span>© {year} Fastline Garage, Zgierz</span>
+      <a href="/polityka-prywatnosci/">Polityka prywatności</a>
+    </div>
+  </div>
+</footer>

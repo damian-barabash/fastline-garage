@@ -1,0 +1,99 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Icon from '../../components/Icon.astro';
+import img from '../../assets/photos/tire-tread.jpg';
+import { PRICE_SERVICES, SIZES, RIM_LABEL, zl, type Rim } from '../../lib/prices';
+import { crumbsSchema, serviceSchema } from '../../lib/schema';
+import { SITE } from '../../lib/config';
+
+const groups: { rim: Rim; rows: number[] }[] = (['stal', 'alu'] as Rim[]).map((rim) => ({
+  rim, rows: SIZES.map((s, i) => (s.rim === rim ? i : -1)).filter((i) => i >= 0),
+}));
+const from = (one: number[]) => zl(Math.min(...one) * 4).replace(',00', '');
+---
+<Base
+  title="Cennik wulkanizacji Zgierz — wymiana opon i kół | Fastline Garage"
+  description="Cennik wymiany opon i kół w Zgierzu: na aucie z wyważeniem, całe koła, koła luzem. Felgi stalowe i aluminiowe do 22″. Ceny brutto za koło i komplet."
+  schema={[crumbsSchema('Cennik', '/cennik/'), serviceSchema('Wymiana opon i kół', '/cennik/', PRICE_SERVICES.map((s) => `${s.title} ${s.sub}`))]}
+>
+  <PageHero title="Cennik wulkanizacji" crumb="Cennik" image={img}
+    lead="Samochody osobowe. Ceny brutto za jedno koło i komplet czterech kół.">
+    <a class="btn btn-lg" href="/rezerwacja/?typ=wulkanizacja" data-book="wulkanizacja">Wybierz termin <Icon name="chev" class="arrow" /></a>
+    <a class="btn btn-ghost btn-lg" href={SITE.phoneHref}><Icon name="phone" />{SITE.phone}</a>
+  </PageHero>
+
+  <section class="block" aria-labelledby="price-title">
+    <div class="wrap price-layout" data-prices>
+      <aside class="price-nav">
+        <h2 id="price-title" class="h2">Wymiana opon i kół</h2>
+        <p class="muted">Wybierz usługę, a potem znajdź swój rozmiar felgi.</p>
+        <div class="price-tabs" role="tablist" aria-label="Usługa">
+          {PRICE_SERVICES.map((s, i) => (
+            <button class={`price-tab ${i === 0 ? 'on' : ''}`} role="tab" id={`tab-${s.id}`} aria-controls={`p-${s.id}`} aria-selected={i === 0 ? 'true' : 'false'} data-tab={s.id}>
+              <span class="t">{s.title} <span class="s">{s.sub}</span></span>
+              <span class="f">od {from(s.one)} za komplet</span>
+            </button>
+          ))}
+        </div>
+      </aside>
+
+      <div class="price-panels">
+        {PRICE_SERVICES.map((s, i) => (
+          <div class={`price-panel ${i === 0 ? 'on' : ''}`} role="tabpanel" id={`p-${s.id}`} aria-labelledby={`tab-${s.id}`} data-panel={s.id}>
+            <header class="pp-head">
+              <h3 class="h3">{s.title} {s.sub}</h3>
+              <p class="muted">{s.text}</p>
+            </header>
+            <table class="ptable">
+              <caption class="sr-only">{s.title} {s.sub} — ceny brutto</caption>
+              <thead><tr><th scope="col">Średnica felgi</th><th scope="col">1 koło</th><th scope="col">Komplet 4 kół</th></tr></thead>
+              {groups.map((g) => (
+                <tbody>
+                  <tr class="grp"><th colspan="3" scope="rowgroup">{RIM_LABEL[g.rim]}</th></tr>
+                  {g.rows.map((r, n) => (
+                    <tr style={`--i:${n}`}><th scope="row">{SIZES[r].size}</th><td>{zl(s.one[r])}</td><td class="sum">{zl(s.one[r] * 4)}</td></tr>
+                  ))}
+                </tbody>
+              ))}
+            </table>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="block tight" aria-label="Co obejmuje cena">
+    <div class="wrap cards-3">
+      <div class="card"><h3 class="h3">Ciężarki w cenie</h3><p>Standardowe ciężarki są wliczone w cenę wyważenia.</p></div>
+      <div class="card"><h3 class="h3">Większe felgi</h3><p>Felgi stalowe od 19″ i aluminiowe od 23″ wyceniamy indywidualnie.</p></div>
+      <div class="card"><h3 class="h3">Naprawy i przechowywanie</h3><p>Naprawy opon, dopłaty i przechowywanie wyceniamy osobno. Zapytaj przy rezerwacji albo zadzwoń: <a href={SITE.phoneHref}>{SITE.phone}</a>.</p></div>
+    </div>
+  </section>
+
+  <CtaBand title="Znasz cenę, wybierz godzinę" type="wulkanizacja" />
+</Base>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-prices]');
+  const tabs = [...(root?.querySelectorAll<HTMLButtonElement>('[data-tab]') ?? [])];
+  const panels = [...(root?.querySelectorAll<HTMLElement>('[data-panel]') ?? [])];
+  root?.classList.add('js');
+  const show = (id: string, focus = false) => {
+    tabs.forEach((t) => { const on = t.dataset.tab === id; t.classList.toggle('on', on); t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus(); });
+    panels.forEach((p) => p.classList.toggle('on', p.dataset.panel === id));
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => {
+      show(t.dataset.tab!);
+      if (window.innerWidth < 900) root?.querySelector('.price-panels')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    t.addEventListener('keydown', (e) => {
+      const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      show(tabs[(i + d + tabs.length) % tabs.length].dataset.tab!, true);
+    });
+  });
+  show(tabs[0]?.dataset.tab ?? '');
+</script>

@@ -1,0 +1,52 @@
+---
+import { getImage } from 'astro:assets';
+import hero from '../../assets/photos/hero-car.jpg';
+import Icon from '../Icon.astro';
+import { SITE } from '../../lib/config';
+const widths = [800, 1400, 2000, 2400];
+const imgs = await Promise.all(widths.map((w) => getImage({ src: hero, width: w, format: 'webp', quality: 72 })));
+const srcset = imgs.map((i, n) => `${i.src} ${widths[n]}w`).join(', ');
+---
+<section class="hero" id="hero" aria-labelledby="hero-title">
+  <div class="hero-stage" data-hero>
+    <img class="hero-img mono" src={imgs[1].src} srcset={srcset} sizes="100vw" alt="Czerwony samochód zaparkowany nocą przy oświetlonej ścianie" fetchpriority="high" width="2400" height="1800" />
+    <img class="hero-img color" src={imgs[1].src} srcset={srcset} sizes="100vw" alt="" aria-hidden="true" width="2400" height="1800" />
+  </div>
+  <div class="hero-shade" aria-hidden="true"></div>
+  <div class="wrap hero-inner" data-hero-text>
+    <div class="hero-body hero-in">
+      <h1 id="hero-title">Mechanika i wulkanizacja w&nbsp;Zgierzu</h1>
+      <p class="lead">Wymiana opon w godzinnych terminach, które rezerwujesz online, i pełny serwis mechaniczny. Dla kierowców i flot firmowych.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-lg" href="/rezerwacja/" data-book>Zarezerwuj wizytę <Icon name="chev" class="arrow" /></a>
+        <a class="btn btn-ghost btn-lg" href={SITE.phoneHref}><Icon name="phone" />{SITE.phone}</a>
+      </div>
+    </div>
+    <a class="next-slot" id="nextSlot" href="/rezerwacja/?typ=wulkanizacja" data-book="wulkanizacja" hidden>
+      <span class="muted">Najbliższy wolny termin na wulkanizację</span>
+      <b data-next></b>
+      <span class="go">Wybierz termin <Icon name="chev" /></span>
+    </a>
+  </div>
+</section>
+<script>
+  import { rpc, isoDay, pad } from '../../lib/api';
+  const box = document.getElementById('nextSlot');
+  const out = box?.querySelector('[data-next]');
+  const now = new Date();
+  const to = new Date(now); to.setDate(to.getDate() + 21);
+  type Day = { day: string; slots: { hour: number; free: number }[] };
+  rpc<Day[]>('public_availability', { p_from: isoDay(now), p_to: isoDay(to) }).then((days) => {
+    for (const d of days) {
+      const s = d.slots?.find((x) => x.free > 0);
+      if (!s || !box || !out) continue;
+      const date = new Date(d.day + 'T12:00:00');
+      const tomorrow = new Date(now); tomorrow.setDate(now.getDate() + 1);
+      const label = d.day === isoDay(now) ? 'Dziś' : d.day === isoDay(tomorrow) ? 'Jutro'
+        : date.toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' });
+      out.textContent = `${label.charAt(0).toUpperCase()}${label.slice(1)}, ${pad(s.hour)}:00`;
+      box.hidden = false;
+      return;
+    }
+  }).catch(() => {});
+</script>

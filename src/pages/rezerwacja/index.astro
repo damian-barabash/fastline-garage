@@ -1,0 +1,26 @@
+---
+import Base from '../../layouts/Base.astro';
+import BookingPage from '../../islands/BookingPage.tsx';
+import { getImage } from 'astro:assets';
+import imgWulk from '../../assets/photos/tire-changer.jpg';
+import imgMech from '../../assets/photos/mechanic-engine.jpg';
+import { crumbsSchema } from '../../lib/schema';
+const [iw, im] = await Promise.all([
+  getImage({ src: imgWulk, width: 720, format: 'webp', quality: 65 }),
+  getImage({ src: imgMech, width: 720, format: 'webp', quality: 65 }),
+]);
+---
+<Base
+  title="Zarezerwuj wizytę — wulkanizacja i mechanika Zgierz | Fastline Garage"
+  description="Zarezerwuj wizytę w Fastline Garage w Zgierzu: wulkanizacja online w kalendarzu albo zapytanie o termin u mechanika. Tel. 696 696 948."
+  schema={[crumbsSchema('Rezerwacja', '/rezerwacja/')]}
+>
+  <section class="block top-gap">
+    <div class="wrap">
+      <div style="max-width:920px;margin:0 auto">
+        <h1 class="h2" style="margin-bottom:28px">Zarezerwuj wizytę</h1>
+        <BookingPage client:load images={{ wulk: iw.src, mech: im.src }} />
+      </div>
+    </div>
+  </section>
+</Base>

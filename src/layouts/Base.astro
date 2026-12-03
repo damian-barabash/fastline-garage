@@ -1,0 +1,151 @@
+---
+import '../styles/global.css';
+import '../styles/sections.css';
+import { getImage } from 'astro:assets';
+import imgWulk from '../assets/photos/tire-changer.jpg';
+import imgMech from '../assets/photos/mechanic-engine.jpg';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import BookingModal from '../islands/BookingModal.tsx';
+import { SITE } from '../lib/config';
+
+interface Props {
+  title: string;
+  description: string;
+  path?: string;
+  image?: string;
+  noindex?: boolean;
+  schema?: Record<string, unknown>[];
+  bare?: boolean;
+}
+const { title, description, image = '/og-image.jpg', noindex = false, schema = [], bare = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, SITE.url).href;
+const ogImage = new URL(image, SITE.url).href;
+
+const business = {
+  '@context': 'https://schema.org',
+  '@type': ['AutoRepair', 'TireShop'],
+  '@id': `${SITE.url}/#business`,
+  name: SITE.name,
+  description: 'Mechanika samochodowa i wulkanizacja w Zgierzu. Rezerwacja wizyty online, obsługa flot firmowych, door-to-door i samochód zastępczy.',
+  url: SITE.url,
+  telephone: '+48696696948',
+  email: SITE.email,
+  image: ogImage,
+  logo: `${SITE.url}/icon-512.png`,
+  priceRange: '$$',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: SITE.street.replace('ul. ', 'ul. '),
+    postalCode: SITE.postal,
+    addressLocality: SITE.city,
+    addressRegion: SITE.region,
+    addressCountry: 'PL',
+  },
+  hasMap: SITE.mapsUrl,
+  areaServed: ['Zgierz', 'Łódź', 'Ozorków', 'Aleksandrów Łódzki', 'Stryków'].map((name) => ({ '@type': 'City', name })),
+  openingHoursSpecification: [{
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+    opens: '08:00',
+    closes: '16:00',
+  }],
+  potentialAction: {
+    '@type': 'ReserveAction',
+    target: { '@type': 'EntryPoint', urlTemplate: `${SITE.url}/rezerwacja/`, inLanguage: 'pl-PL', actionPlatform: ['http://schema.org/DesktopWebPlatform', 'http://schema.org/MobileWebPlatform'] },
+    result: { '@type': 'Reservation', name: 'Wizyta w warsztacie' },
+  },
+};
+const jsonLd = [business, ...schema];
+const [iw, im] = await Promise.all([
+  getImage({ src: imgWulk, width: 720, format: 'webp', quality: 65 }),
+  getImage({ src: imgMech, width: 720, format: 'webp', quality: 65 }),
+]);
+const bookingImages = { wulk: iw.src, mech: im.src };
+const TREAD = 40;
+const R = 146;
+---
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#09090b" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pl_PL" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="geo.region" content="PL-10" />
+    <meta name="geo.placename" content="Zgierz" />
+
+    {!noindex && <script type="application/ld+json" set:html={JSON.stringify(jsonLd.length === 1 ? jsonLd[0] : jsonLd)} />}
+    <script is:inline>
+      (function () {
+        var d = document.documentElement, seen = false;
+        try { seen = sessionStorage.getItem('fg_pl') === '1'; } catch (e) {}
+        if (seen || matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('no-pl', 'is-ready');
+      })();
+    </script>
+    <slot name="head" />
+  </head>
+  <body>
+    {!bare && (
+      <div class="preloader" id="preloader" aria-hidden="true">
+        <div class="pl-half t"></div><div class="pl-half b"></div>
+        <div class="pl-center">
+          <div class="pl-scene">
+            <div class="pl-tilt">
+              <div class="pl-wheel">
+                <div class="pl-tread">{Array.from({ length: TREAD }, (_, i) => <i style={`transform: rotateX(${(360 / TREAD) * i}deg) translateZ(${R}px); height:${Math.ceil((2 * Math.PI * R) / TREAD) + 1}px; margin-top:-${Math.ceil((2 * Math.PI * R) / TREAD + 1) / 2}px`} />)}</div>
+                <div class="pl-disc"></div>
+                <div class="pl-wall f"></div><div class="pl-wall r"></div>
+                <div class="pl-rim f"></div><div class="pl-rim r"></div>
+              </div>
+              <div class="pl-caliper"></div>
+            </div>
+            <div class="pl-floor"></div>
+          </div>
+          <div class="pl-meta">
+            <img src="/brand/logo-horizontal-white.svg" alt="" width="160" height="40" />
+            <div class="pl-bar"><i id="plBar"></i></div>
+            <span class="pl-num" id="plNum">0%</span>
+          </div>
+        </div>
+      </div>
+    )}
+    <div class="scroll-bar" id="scrollBar" aria-hidden="true"></div>
+    {!bare && <Header />}
+    <main id="main">
+      <slot />
+    </main>
+    {!bare && <Footer />}
+    {!bare && <BookingModal client:idle images={bookingImages} />}
+
+    {!bare && (
+      <div class="mobile-cta" id="mobileCta">
+        <a class="btn" href="/rezerwacja/" data-book>Zarezerwuj wizytę</a>
+        <a class="btn call" href={SITE.phoneHref} aria-label={`Zadzwoń: ${SITE.phone}`}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
+        </a>
+      </div>
+    )}
+
+    <script>
+      import '../lib/motion-site';
+    </script>
+  </body>
+</html>

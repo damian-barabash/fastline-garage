@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Fleet from '../../components/sections/Fleet.astro';
+import Faq from '../../components/Faq.astro';
+import Icon from '../../components/Icon.astro';
+import img from '../../assets/photos/workshop-dark.jpg';
+import { faqSchema, crumbsSchema } from '../../lib/schema';
+import { SITE } from '../../lib/config';
+const faq: [string, string][] = [
+  ['Jakie auta obsługujecie w ramach floty?', 'Auta firmowe z Zgierza, Łodzi i okolic — wulkanizacja i mechanika w jednym miejscu.'],
+  ['Jak wygląda współpraca?', 'Zostaw kontakt w formularzu lub zadzwoń. Ustalimy zasady, sposób zgłaszania aut i rozliczeń, a potem każde auto obsługujemy według tych samych reguł.'],
+  ['Czy możecie odbierać auta od kierowców?', 'Tak, w ramach door-to-door odbieramy samochód i odwozimy go po serwisie. Na czas serwisu dostępny jest też samochód zastępczy.'],
+];
+---
+<Base
+  title="Serwis flot firmowych Zgierz — opony i mechanika | Fastline Garage"
+  description="Obsługa flot firmowych w Zgierzu: sezonowe wymiany opon, serwis i naprawy, door-to-door oraz samochód zastępczy. Zapytaj o współpracę: 696 696 948."
+  schema={[faqSchema(faq), crumbsSchema('Floty', '/floty/')]}
+>
+  <PageHero title="Serwis flot firmowych" crumb="Floty" image={img}
+    lead="Opony i mechanika dla wszystkich aut w firmie — z odbiorem auta i samochodem zastępczym.">
+    <a class="btn btn-lg" href="#floty">Zapytaj o współpracę <Icon name="chev" class="arrow" /></a>
+    <a class="btn btn-ghost btn-lg" href={SITE.phoneHref}><Icon name="phone" />{SITE.phone}</a>
+  </PageHero>
+  <Fleet />
+  <Faq items={faq} />
+</Base>

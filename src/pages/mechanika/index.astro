@@ -1,0 +1,35 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Mechanika from '../../components/sections/Mechanika.astro';
+import Extras from '../../components/sections/Extras.astro';
+import Faq from '../../components/Faq.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Icon from '../../components/Icon.astro';
+import img from '../../assets/photos/engine-belts.jpg';
+import { faqSchema, crumbsSchema, serviceSchema } from '../../lib/schema';
+import { SITE } from '../../lib/config';
+const faq: [string, string][] = [
+  ['Jak umówić wizytę u mechanika w Zgierzu?', 'Zadzwoń pod 696 696 948 albo opisz problem w formularzu „Mechanika”. Ustalimy zakres prac i dobierzemy termin — oddzwonimy lub odpiszemy.'],
+  ['Czy wykonujecie diagnostykę komputerową?', 'Tak. Diagnostyka komputerowa to zwykle pierwszy krok — pozwala szybko znaleźć przyczynę usterki i dokładnie zaplanować naprawę.'],
+  ['Czy wymieniacie rozrząd?', 'Tak, wymieniamy rozrząd oraz wykonujemy serwis hamulców, naprawy zawieszenia, wymianę oleju i filtrów oraz przeglądy okresowe.'],
+  ['Czy możecie odebrać auto spod domu?', 'Tak — oferujemy usługę door-to-door: odbieramy samochód i odwozimy go po serwisie. Zaznacz to w formularzu lub powiedz przez telefon.'],
+  ['Czy dostanę samochód zastępczy?', 'Na czas serwisu możemy udostępnić samochód zastępczy. Zapytaj o niego przy umawianiu wizyty.'],
+];
+const services = ['Diagnostyka komputerowa', 'Przeglądy i serwis okresowy', 'Wymiana oleju i filtrów', 'Wymiana rozrządu', 'Serwis hamulców', 'Naprawy zawieszenia', 'Naprawy mechaniczne'];
+---
+<Base
+  title="Mechanik Zgierz — diagnostyka, rozrząd, hamulce, zawieszenie | Fastline Garage"
+  description="Mechanika samochodowa w Zgierzu: diagnostyka komputerowa, przeglądy, wymiana oleju i filtrów, rozrząd, hamulce i zawieszenie. Door-to-door i auto zastępcze. Tel. 696 696 948."
+  schema={[faqSchema(faq), crumbsSchema('Mechanika', '/mechanika/'), serviceSchema('Mechanika samochodowa', '/mechanika/', services)]}
+>
+  <PageHero title="Mechanik w Zgierzu" crumb="Mechanika" image={img}
+    lead="Diagnostyka, serwis okresowy, rozrząd, hamulce, zawieszenie i inne naprawy. Opowiedz nam, czego potrzebuje Twoje auto.">
+    <a class="btn btn-lg" href="/rezerwacja/?typ=mechanika" data-book="mechanika">Umów wizytę w warsztacie <Icon name="chev" class="arrow" /></a>
+    <a class="btn btn-ghost btn-lg" href={SITE.phoneHref}><Icon name="phone" />Zadzwoń: {SITE.phone}</a>
+  </PageHero>
+  <section class="block"><div class="wrap"><Mechanika wide showMore={false} /></div></section>
+  <Extras />
+  <Faq items={faq} />
+  <CtaBand title="Opowiedz nam o swoim aucie" type="mechanika" />
+</Base>

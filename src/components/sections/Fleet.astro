@@ -1,0 +1,30 @@
+---
+import { Image } from 'astro:assets';
+import bg from '../../assets/photos/workshop.jpg';
+import Icon from '../Icon.astro';
+import FleetForm from '../../islands/FleetForm.tsx';
+import { SITE } from '../../lib/config';
+---
+<section class="block" id="floty" aria-labelledby="fleet-title">
+  <div class="wrap fleet">
+    <div class="fleet-photo px" data-px="16"><Image src={bg} alt="Warsztat z podnośnikiem i stanowiskiem pracy" widths={[700, 1100, 1600]} sizes="(max-width: 960px) 100vw, 45vw" format="webp" quality={66} /></div>
+    <div class="fleet-content">
+      <h2 id="fleet-title" class="h2">Obsługa flot firmowych</h2>
+      <p class="lead">Opony i mechanika dla wszystkich aut w firmie u jednego partnera. Zasady ustalamy raz, potem po prostu dzwonisz albo piszesz.</p>
+      <dl class="fleet-points">
+        <div><dt>Sezonowe wymiany całej floty</dt><dd>Planujemy terminy tak, żeby auta nie stały.</dd></div>
+        <div><dt>Door-to-door</dt><dd>Odbieramy auto od kierowcy i odwozimy po serwisie.</dd></div>
+        <div><dt>Samochód zastępczy</dt><dd>Kierowca jeździ dalej, kiedy jego auto jest u nas.</dd></div>
+      </dl>
+      <div class="fleet-direct">
+        <a href={SITE.phoneHref}><Icon name="phone" />{SITE.phone}</a>
+        <a href={`mailto:${SITE.email}`}><Icon name="mail" />{SITE.email}</a>
+      </div>
+      <div class="fleet-card">
+        <h3 class="h3">Zapytaj o współpracę</h3>
+        <p class="muted" style="margin:8px 0 24px">Zostaw kontakt, a przygotujemy propozycję dla Twojej floty.</p>
+        <FleetForm client:visible />
+      </div>
+    </div>
+  </div>
+</section>

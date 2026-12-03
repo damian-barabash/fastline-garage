@@ -1,0 +1,26 @@
+---
+import { Image } from 'astro:assets';
+import img from '../../assets/photos/tire-changer.jpg';
+import Icon from '../Icon.astro';
+interface Props { wide?: boolean; showMore?: boolean }
+const { wide = false, showMore = true } = Astro.props;
+const list = [
+  'Wymiana opon i kompletnych kół',
+  'Wyważanie kół',
+  'Naprawa opon',
+  'Sezonowe przechowywanie opon',
+  'Utylizacja zużytego ogumienia',
+];
+---
+<article class={`svc ${wide ? 'wide' : ''}`} id="wulkanizacja" aria-labelledby="wulk-title">
+  <div class="svc-photo px" data-px="14"><Image src={img} alt="Wymiana koła w warsztacie" widths={[600, 900, 1300]} sizes="(max-width: 900px) 100vw, 50vw" format="webp" quality={70} /></div>
+  <div class="svc-body">
+    <h2 id="wulk-title" class="h2">Wulkanizacja</h2>
+    <p class="muted">Dzień i godzinę wybierasz online w kalendarzu, a potem przyjeżdżasz na swój termin. Każda wizyta trwa 60 minut.</p>
+    <ul class="svc-list">{list.map((t) => <li>{t}</li>)}</ul>
+    <div class="svc-cta">
+      <a class="btn btn-lg" href="/rezerwacja/?typ=wulkanizacja" data-book="wulkanizacja">Wybierz termin <Icon name="chev" class="arrow" /></a>
+      <a class="btn btn-ghost btn-lg" href="/cennik/">Cennik</a>
+    </div>
+  </div>
+</article>

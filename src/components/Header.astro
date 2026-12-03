@@ -1,0 +1,36 @@
+---
+import { SITE } from '../lib/config';
+import Icon from './Icon.astro';
+const path = Astro.url.pathname;
+const links = [
+  { href: '/wulkanizacja/', label: 'Wulkanizacja' },
+  { href: '/mechanika/', label: 'Mechanika' },
+  { href: '/floty/', label: 'Floty' },
+  { href: '/cennik/', label: 'Cennik' },
+  { href: '/kontakt/', label: 'Kontakt' },
+];
+---
+<header class="site-header" id="siteHeader">
+  <div class="bar">
+    <a class="logo" href="/" aria-label="Fastline Garage — strona główna">
+      <img src="/brand/logo-horizontal.svg" alt="Fastline Garage" width="172" height="44" />
+    </a>
+    <nav class="nav" aria-label="Główna nawigacja">
+      {links.map((l) => <a href={l.href} aria-current={path.startsWith(l.href) ? 'page' : undefined}>{l.label}</a>)}
+    </nav>
+    <a class="header-phone" href={SITE.phoneHref} aria-label={`Zadzwoń: ${SITE.phone}`}>
+      <Icon name="phone" /><span>{SITE.phone}</span>
+    </a>
+    <a class="btn btn-book" href="/rezerwacja/" data-book>Zarezerwuj wizytę</a>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="mobileMenu"><span></span></button>
+  </div>
+</header>
+<div class="mobile-menu" id="mobileMenu">
+  <a class="m-link" href="/">Start</a>
+  {links.map((l) => <a class="m-link" href={l.href}>{l.label}</a>)}
+  <div class="m-contact">
+    <a class="btn btn-lg" href="/rezerwacja/" data-book>Zarezerwuj wizytę</a>
+    <a class="btn btn-ghost btn-lg" href={SITE.phoneHref}><Icon name="phone" />Zadzwoń: {SITE.phone}</a>
+    <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+  </div>
+</div>

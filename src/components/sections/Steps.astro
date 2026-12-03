@@ -1,0 +1,15 @@
+---
+const steps = [
+  ['Wybierz usługę', 'Kliknij „Zarezerwuj wizytę” i wybierz wulkanizację albo mechanikę.'],
+  ['Ustal termin', 'Wulkanizację rezerwujesz od razu w kalendarzu. Przy mechanice oddzwaniamy i dobieramy termin.'],
+  ['Przyjedź albo zamów odbiór', 'Przyjedź na swoją godzinę lub skorzystaj z door-to-door.'],
+];
+---
+<section class="block" aria-labelledby="steps-title">
+  <div class="wrap">
+    <h2 id="steps-title" class="h2">Jak umówić wizytę</h2>
+    <ol class="steps-list">
+      {steps.map(([t, p], i) => <li><span class="n">{i + 1}</span><h3 class="h3">{t}</h3><p class="muted">{p}</p></li>)}
+    </ol>
+  </div>
+</section>
