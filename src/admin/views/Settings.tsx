@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import Icon from '../../islands/Icon';
 import { errorText, longDay, pad } from '../../lib/api';
-import { api, useLoad, Loader, Btn, Toggle, Confirm, useToast, ease, fmtDT, type User } from '../ui';
+import { api, useLoad, Loader, Btn, Toggle, Confirm, useToast, ease, type User } from '../ui';
 
 const DAYS = [[1, 'Pn'], [2, 'Wt'], [3, 'Śr'], [4, 'Cz'], [5, 'Pt'], [6, 'Sb'], [7, 'Nd']] as const;
 const card = { h: { opacity: 0, y: 18 }, s: { opacity: 1, y: 0, transition: { duration: 0.45, ease } } };
@@ -12,7 +12,6 @@ export default function Settings({ user, onChanged }: { user: User; onChanged: (
   const { data, setData, loading } = useLoad(() => api('admin_settings_get'), []);
   const [s, setS] = useState<any>(null);
   const [newSvc, setNewSvc] = useState('');
-  const [key, setKey] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [ov, setOv] = useState({ day: '', is_open: false, stations: '', note: '' });
 
@@ -24,7 +23,7 @@ export default function Settings({ user, onChanged }: { user: User; onChanged: (
     setBusy(part);
     try {
       const r = await api('admin_settings_save', { p: { ...pick(s), ...extra } });
-      setData(r); setKey('');
+      setData(r);
       toast({ kind: 'ok', title: 'Zapisano ustawienia' });
       onChanged();
     } catch (e) { toast({ kind: 'err', title: 'Nie zapisano', text: errorText(e) }); }
@@ -32,17 +31,8 @@ export default function Settings({ user, onChanged }: { user: User; onChanged: (
   };
   const pick = (x: any) => ({
     work_days: x.work_days, open_hour: x.open_hour, close_hour: x.close_hour, stations: x.stations, horizon_days: x.horizon_days,
-    min_notice_min: x.min_notice_min, services: x.services, email_enabled: x.email_enabled, notify_email: x.notify_email ?? '', email_from: x.email_from,
+    min_notice_min: x.min_notice_min, services: x.services,
   });
-  const test = async () => {
-    setBusy('test');
-    try {
-      await api('admin_test_email');
-      toast({ kind: 'ok', title: 'Wysłano wiadomość testową', text: `Sprawdź skrzynkę ${s.notify_email}` });
-      setTimeout(async () => setData(await api('admin_settings_get')), 3500);
-    } catch (e) { toast({ kind: 'err', title: 'Test nieudany', text: errorText(e) }); }
-    finally { setBusy(null); }
-  };
   const addOverride = async () => {
     if (!ov.day) return;
     try {
@@ -123,35 +113,6 @@ export default function Settings({ user, onChanged }: { user: User; onChanged: (
       </div>
 
       <div style={{ display: 'grid', gap: 14 }}>
-        <motion.section variants={card} className="a-card">
-          <h3><Icon name="bell" size={18} />Powiadomienia e-mail (Resend)</h3>
-          <div className="toggle-row" style={{ paddingTop: 0 }}><div><b>Wysyłaj powiadomienia</b><small>E-mail o każdej rezerwacji online i każdym zapytaniu</small></div>
-            <Toggle on={s.email_enabled} onChange={(v) => setS({ ...s, email_enabled: v })} label="Powiadomienia e-mail" /></div>
-          <div style={{ display: 'grid', gap: 14, marginTop: 14 }}>
-            <div className="field"><label>Adres(y) do powiadomień</label><input className="input" value={s.notify_email ?? ''} placeholder="biuro@fastline-garage.pl" onChange={(e) => setS({ ...s, notify_email: e.target.value })} />
-              <span className="form-note">Kilka adresów oddziel przecinkiem.</span></div>
-            <div className="field"><label>Nadawca</label><input className="input" value={s.email_from} onChange={(e) => setS({ ...s, email_from: e.target.value })} />
-              <span className="form-note">Domena nadawcy musi być zweryfikowana w Resend (resend.com → Domains).</span></div>
-            <div className="field"><label>Klucz API Resend</label>
-              <input className="input mono" type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} placeholder={s.has_resend_key ? `zapisany: ${s.resend_key_hint} — wpisz nowy, aby zmienić` : 're_…'} />
-              {s.has_resend_key && <button className="form-note" style={{ background: 'none', border: 0, padding: 0, textAlign: 'left', cursor: 'pointer', textDecoration: 'underline' }} onClick={() => save('mail', { clear_resend_key: true })}>Usuń zapisany klucz</button>}
-            </div>
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-              <Btn variant="primary" icon="check" busy={busy === 'mail'} onClick={() => save('mail', key ? { resend_key: key } : {})}>Zapisz</Btn>
-              <Btn icon="mail" busy={busy === 'test'} onClick={test} disabled={!s.has_resend_key}>Wyślij test</Btn>
-            </div>
-            {s.email_log?.length > 0 && <div>
-              <span className="label" style={{ fontSize: '.7rem', letterSpacing: '.14em', color: 'var(--dim)', fontWeight: 800 }}>Ostatnie wysyłki</span>
-              {s.email_log.map((l: any) => {
-                const ok = l.status_code >= 200 && l.status_code < 300;
-                const pend = !l.status_code && !l.error && !l.net_error;
-                return <div key={l.id} className="log-row"><span className={`pill ${ok ? 'done' : pend ? 'contacted' : 'new'}`}>{ok ? 'OK' : pend ? 'w toku' : 'błąd'}</span>
-                  <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={l.response || l.error || l.net_error || ''}>{l.subject}{!ok && !pend && <small style={{ display: 'block', color: '#ff7a82' }}>{(l.response || l.error || l.net_error || '').slice(0, 120)}</small>}</span>
-                  <small style={{ color: 'var(--dim)' }}>{fmtDT(l.at)}</small></div>;
-              })}
-            </div>}
-          </div>
-        </motion.section>
         <Users me={user} />
       </div>
     </motion.div>

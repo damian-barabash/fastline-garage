@@ -36,7 +36,7 @@ create table if not exists settings (
   email_enabled boolean not null default false,
   resend_key text,
   notify_email text default 'biuro@fastline-garage.pl',
-  email_from text not null default 'Fastline Garage <powiadomienia@fastline-garage.pl>',
+  email_from text not null default 'Fastline Garage <rezerwacje@fastline-garage.pl>',
   site_url text not null default 'https://fastline-garage.pl',
   updated_at timestamptz not null default now()
 );
@@ -240,7 +240,8 @@ end $$;
 
 -- ───────────────────────── e-mail (Resend przez pg_net) ─────────────────────────
 
-create or replace function _email_html(p_title text, p_lead text, p_rows jsonb, p_cta_label text, p_cta_url text)
+drop function if exists _email_html(text, text, jsonb, text, text);
+create or replace function _email_html(p_title text, p_lead text, p_rows jsonb, p_cta_label text, p_cta_url text, p_note text default null)
 returns text language plpgsql stable set search_path = public as $$
 declare r jsonb; rows_html text := ''; site text;
 begin
@@ -248,42 +249,57 @@ begin
   for r in select * from jsonb_array_elements(coalesce(p_rows, '[]'::jsonb)) loop
     if coalesce(r->>1, '') <> '' then
       rows_html := rows_html ||
-        '<tr><td style="padding:12px 0;border-bottom:1px solid #26262a;color:#8b8b93;font-size:12px;letter-spacing:.08em;text-transform:uppercase;width:38%;vertical-align:top">'
-        || _esc(r->>0) || '</td><td style="padding:12px 0;border-bottom:1px solid #26262a;color:#f4f4f5;font-size:15px;font-weight:600;vertical-align:top">'
+        '<tr><td style="padding:14px 0;border-bottom:1px solid #26262a;color:#8e8e93;font-size:14px;width:36%;vertical-align:top">'
+        || _esc(r->>0) || '</td><td style="padding:14px 0;border-bottom:1px solid #26262a;color:#f5f5f4;font-size:15px;font-weight:600;line-height:1.45;vertical-align:top">'
         || replace(_esc(r->>1), E'\n', '<br>') || '</td></tr>';
     end if;
   end loop;
-  return '<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="dark"></head>'
-    || '<body style="margin:0;padding:0;background:#09090b;font-family:Arial,Helvetica,sans-serif">'
-    || '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#09090b;padding:32px 12px"><tr><td align="center">'
-    || '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#121214;border:1px solid #232327;border-radius:16px;overflow:hidden">'
+  return '<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+    || '<meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><title>' || _esc(p_title) || '</title></head>'
+    || '<body style="margin:0;padding:0;background:#000000;font-family:-apple-system,BlinkMacSystemFont,''Segoe UI'',Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased">'
+    || '<div style="display:none;max-height:0;overflow:hidden">' || _esc(p_lead) || '</div>'
+    || '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#000000;padding:36px 12px"><tr><td align="center">'
+    || '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#141415;border:1px solid #232326">'
     || '<tr><td style="height:4px;background:#ed1b28;font-size:0;line-height:0">&nbsp;</td></tr>'
-    || '<tr><td style="padding:28px 32px 8px"><img src="' || site || '/email-logo.png" width="200" height="51" alt="Fastline Garage" style="display:block;border:0"></td></tr>'
-    || '<tr><td style="padding:16px 32px 0"><div style="color:#ed1b28;font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase">Powiadomienie</div>'
-    || '<h1 style="margin:8px 0 6px;color:#ffffff;font-size:24px;line-height:1.25;font-weight:800">' || _esc(p_title) || '</h1>'
-    || '<p style="margin:0 0 8px;color:#a1a1aa;font-size:15px;line-height:1.5">' || _esc(p_lead) || '</p></td></tr>'
-    || '<tr><td style="padding:8px 32px 8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">' || rows_html || '</table></td></tr>'
+    || '<tr><td style="padding:32px 36px 0"><a href="' || site || '" style="text-decoration:none"><img src="' || site || '/email-logo.png" width="190" height="48" alt="Fastline Garage" style="display:block;border:0;width:190px;height:auto"></a></td></tr>'
+    || '<tr><td style="padding:34px 36px 0">'
+    || '<h1 style="margin:0 0 12px;color:#ffffff;font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-0.5px">' || _esc(p_title) || '</h1>'
+    || '<p style="margin:0;color:#a1a1a6;font-size:16px;line-height:1.55">' || _esc(p_lead) || '</p></td></tr>'
+    || '<tr><td style="padding:22px 36px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #26262a">' || rows_html || '</table></td></tr>'
     || case when p_cta_url is not null then
-         '<tr><td style="padding:20px 32px 32px"><a href="' || _esc(p_cta_url) || '" style="display:inline-block;background:#ed1b28;color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase;padding:14px 26px;border-radius:10px">' || _esc(p_cta_label) || '</a></td></tr>'
-       else '<tr><td style="padding:0 0 24px"></td></tr>' end
-    || '<tr><td style="padding:18px 32px;background:#0d0d0f;border-top:1px solid #232327;color:#71717a;font-size:12px;line-height:1.6">'
-    || 'Fastline Garage · ul. Marii Pawlikowskiej-Jasnorzewskiej 31, 95-100 Zgierz<br>tel. 696 696 948 · biuro@fastline-garage.pl</td></tr>'
+         '<tr><td style="padding:28px 36px 0"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#ed1b28">'
+         || '<a href="' || _esc(p_cta_url) || '" style="display:inline-block;padding:15px 28px;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px">'
+         || _esc(p_cta_label) || ' &rsaquo;</a></td></tr></table></td></tr>'
+       else '' end
+    || case when coalesce(p_note, '') <> '' then
+         '<tr><td style="padding:22px 36px 0;color:#a1a1a6;font-size:14px;line-height:1.6">' || replace(_esc(p_note), E'\n', '<br>') || '</td></tr>'
+       else '' end
+    || '<tr><td style="padding:36px 36px 0"></td></tr>'
+    || '<tr><td style="padding:22px 36px 26px;border-top:1px solid #232326;color:#6b6b70;font-size:13px;line-height:1.7">'
+    || '<b style="color:#d4d4d8;font-weight:600">Fastline Garage</b> · mechanika i wulkanizacja<br>'
+    || 'ul. Marii Pawlikowskiej-Jasnorzewskiej 31, 95-100 Zgierz<br>'
+    || '<a href="tel:+48696696948" style="color:#d4d4d8;text-decoration:none">696 696 948</a> · '
+    || '<a href="mailto:biuro@fastline-garage.pl" style="color:#d4d4d8;text-decoration:none">biuro@fastline-garage.pl</a> · '
+    || '<a href="' || site || '" style="color:#d4d4d8;text-decoration:none">fastline-garage.pl</a></td></tr>'
     || '</table></td></tr></table></body></html>';
 end $$;
 
-create or replace function _send_email(p_to text, p_subject text, p_html text, p_force boolean default false)
+drop function if exists _send_email(text, text, text, boolean);
+create or replace function _send_email(p_to text, p_subject text, p_html text, p_force boolean default false, p_reply_to text default null)
 returns bigint language plpgsql security definer set search_path = public as $$
-declare s settings; v_req bigint;
+declare s settings; v_req bigint; v_body jsonb;
 begin
   select * into s from settings where id = 1;
   if (not s.email_enabled and not p_force) or coalesce(s.resend_key, '') = '' or coalesce(p_to, '') = '' then
     return null;
   end if;
+  v_body := jsonb_build_object('from', s.email_from, 'to', string_to_array(replace(p_to, ' ', ''), ','), 'subject', p_subject, 'html', p_html);
+  if coalesce(p_reply_to, '') <> '' then v_body := v_body || jsonb_build_object('reply_to', p_reply_to); end if;
   begin
     select net.http_post(
       url := 'https://api.resend.com/emails',
       headers := jsonb_build_object('Content-Type', 'application/json', 'Authorization', 'Bearer ' || s.resend_key),
-      body := jsonb_build_object('from', s.email_from, 'to', string_to_array(replace(p_to, ' ', ''), ','), 'subject', p_subject, 'html', p_html),
+      body := v_body,
       timeout_milliseconds := 8000
     ) into v_req;
     insert into email_log(to_email, subject, request_id) values (p_to, p_subject, v_req);
@@ -303,7 +319,7 @@ declare s settings;
 begin
   select * into s from settings where id = 1;
   perform _send_email(s.notify_email,
-    'Nowa rezerwacja: ' || _fmt_day(b.day) || ' ' || lpad(b.hour::text, 2, '0') || ':00 — ' || b.service,
+    'Nowa rezerwacja: ' || _fmt_day(b.day) || ' ' || lpad(b.hour::text, 2, '0') || ':00 — ' || b.name,
     _email_html('Nowa rezerwacja wulkanizacji',
       'Klient zarezerwował termin przez stronę. Wizyta jest już w grafiku.',
       jsonb_build_array(
@@ -317,7 +333,28 @@ begin
         jsonb_build_array('Rozmiar kół', b.wheel_size),
         jsonb_build_array('Uwagi', b.notes),
         jsonb_build_array('Numer', b.ref)),
-      'Otwórz grafik', s.site_url || '/admin/#/grafik'));
+      'Otwórz grafik', s.site_url || '/admin/#/grafik'),
+    false, b.email);
+exception when others then null;
+end $$;
+
+create or replace function _notify_client_booking(b bookings) returns void language plpgsql security definer set search_path = public as $$
+begin
+  if coalesce(b.email, '') = '' then return; end if;
+  perform _send_email(b.email,
+    'Potwierdzenie rezerwacji — ' || _fmt_day(b.day) || ', ' || lpad(b.hour::text, 2, '0') || ':00',
+    _email_html('Rezerwacja potwierdzona',
+      'Dzień dobry, ' || b.name || '! Termin jest zarezerwowany — czekamy na Ciebie w Fastline Garage.',
+      jsonb_build_array(
+        jsonb_build_array('Termin', _fmt_day(b.day) || ', ' || lpad(b.hour::text, 2, '0') || ':00–' || lpad((b.hour + 1)::text, 2, '0') || ':00'),
+        jsonb_build_array('Usługi', b.service),
+        jsonb_build_array('Auto', b.car),
+        jsonb_build_array('Rozmiar kół', b.wheel_size),
+        jsonb_build_array('Adres', 'ul. Marii Pawlikowskiej-Jasnorzewskiej 31' || E'\n' || '95-100 Zgierz'),
+        jsonb_build_array('Numer rezerwacji', b.ref)),
+      'Jak dojechać', 'https://maps.google.com/?cid=4684081333298468505',
+      'Chcesz zmienić albo odwołać termin? Zadzwoń pod 696 696 948 lub po prostu odpowiedz na tę wiadomość.'),
+    false, 'biuro@fastline-garage.pl');
 exception when others then null;
 end $$;
 
@@ -422,6 +459,7 @@ begin
 
   perform _log('booking', 'Rezerwacja online: ' || b.name || ' · ' || _fmt_day(b.day) || ' ' || lpad(b.hour::text, 2, '0') || ':00', 'booking', b.id);
   perform _notify_booking(b);
+  perform _notify_client_booking(b);
   return jsonb_build_object('ref', b.ref, 'day', b.day, 'hour', b.hour, 'service', b.service, 'name', b.name, 'email', b.email);
 end $$;
 

@@ -101,6 +101,7 @@ export default function WulkFlow({ onStep, onClose }: { onStep?: (n: number) => 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!picked.length) return setErr('Wybierz co najmniej jedną usługę.');
+    if (form.car.trim().length < 2) return setErr('Podaj model auta.');
     setBusy(true); setErr('');
     try {
       const r: Done = await rpc('public_book', {
@@ -205,7 +206,7 @@ export default function WulkFlow({ onStep, onClose }: { onStep?: (n: number) => 
       {step === 1 && day && hour !== null && (
         <motion.form key="form" {...stepAnim} onSubmit={submit} noValidate={false}>
           <h2 className="bk-h">Twoje dane</h2>
-          <p className="bk-sub">Imię, telefon, e-mail i usługi — możesz zaznaczyć kilka.</p>
+          <p className="bk-sub">Imię, telefon, e-mail, model auta i usługi — możesz zaznaczyć kilka.</p>
           <div className="picked">
             <Icon name="calendar" />
             <span><b>{longDay(day)}</b> · {slotLabel(hour)}</span>
@@ -239,8 +240,8 @@ export default function WulkFlow({ onStep, onClose }: { onStep?: (n: number) => 
               </div>
             </div>
             <div className="field">
-              <label htmlFor="w-car">Model auta <span className="opt">(opcjonalnie)</span></label>
-              <input id="w-car" className="input" value={form.car} onChange={set('car')} placeholder="np. Skoda Octavia" />
+              <label htmlFor="w-car">Model auta</label>
+              <input id="w-car" className="input" required minLength={2} autoComplete="off" value={form.car} onChange={set('car')} placeholder="np. Skoda Octavia" />
             </div>
             <div className="field">
               <label htmlFor="w-wheel">Rozmiar kół <span className="opt">(opcjonalnie)</span></label>

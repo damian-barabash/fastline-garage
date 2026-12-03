@@ -73,10 +73,7 @@ main > .paper:last-child { margin-bottom: 0; }
 .svc-body { display: flex; flex-direction: column; gap: 18px; }
 .svc-body > .muted { margin: 0; max-width: 46ch; font-size: 1.08rem; }
 .svc-list { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px solid var(--line); }
-.svc-list li { padding: 14px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 16px; transition: padding 0.35s var(--ease), color 0.25s; }
-.svc-list li::after { content: ''; width: 8px; height: 8px; align-self: center; border-top: 1.5px solid var(--dim); border-right: 1.5px solid var(--dim); transform: rotate(45deg); opacity: 0; transition: opacity 0.25s; }
-.svc-list li:hover { padding-left: 10px; color: #fff; }
-.svc-list li:hover::after { opacity: 1; }
+.svc-list li { padding: 14px 0; border-bottom: 1px solid var(--line); }
 .svc-cta { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 14px; }
 .svc.wide { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 96px); align-items: center; }
 .svc.wide .svc-photo { aspect-ratio: 4 / 5; }

@@ -12,8 +12,8 @@ export const SITE = {
   postal: '95-100',
   city: 'Zgierz',
   region: 'łódzkie',
-  mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Marii+Pawlikowskiej-Jasnorzewskiej+31,+95-100+Zgierz',
-  mapsEmbed: 'https://www.google.com/maps?q=Marii%20Pawlikowskiej-Jasnorzewskiej%2031,%2095-100%20Zgierz&z=15&output=embed',
+  mapsUrl: 'https://maps.google.com/?cid=4684081333298468505',
+  mapsEmbed: 'https://maps.google.com/maps?q=Fastline+Garage+-+wulkanizacja+i+mechanika+samochodowa,+Zgierz&ll=51.8692604,19.4081485&z=17&hl=pl&output=embed',
   hours: 'pon.–pt. 8:00–16:00',
 };
 
