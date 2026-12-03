@@ -35,7 +35,7 @@ const MESSAGES: Record<string, string> = {
 
 export const errorText = (e: unknown) => {
   const code = e instanceof ApiError ? e.code : 'network';
-  return MESSAGES[code] ?? 'Coś poszło nie tak. Spróbuj ponownie lub zadzwoń: 696 696 948.';
+  return MESSAGES[code] ?? 'Coś poszło nie tak. Spróbuj ponownie lub zadzwoń: 603 102 665.';
 };
 
 export async function rpc<T = any>(fn: string, args: Record<string, unknown> = {}): Promise<T> {

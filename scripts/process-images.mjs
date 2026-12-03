@@ -19,7 +19,7 @@ const overlay = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}
   <rect x="72" y="380" width="64" height="5" fill="#ed1b28"/>
   <text x="72" y="450" font-family="Arial Black, Arial" font-weight="900" font-size="50" fill="#fff">MECHANIKA</text>
   <text x="72" y="508" font-family="Arial Black, Arial" font-weight="900" font-size="50" fill="#ed1b28">I WULKANIZACJA</text>
-  <text x="72" y="560" font-family="Arial" font-weight="700" font-size="26" fill="#d4d4d8" letter-spacing="4">ZGIERZ · 696 696 948</text>
+  <text x="72" y="560" font-family="Arial" font-weight="700" font-size="26" fill="#d4d4d8" letter-spacing="4">ZGIERZ · 603 102 665</text>
 </svg>`);
 const logoPng = await sharp(logo, { density: 300 }).resize(460).png().toBuffer();
 await sharp(bg).composite([{ input: overlay }, { input: logoPng, left: 72, top: 96 }]).jpeg({ quality: 86 }).toFile('public/og-image.jpg');
