@@ -1,4 +1,5 @@
 // Interakcje strony: preloader 3D, header, menu, rezerwacja, pojawianie się bloków, parallax (scroll + mysz).
+import { track } from './pixel';
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine = window.matchMedia('(pointer: fine)').matches;
 
@@ -27,6 +28,7 @@ document.querySelectorAll('#mobileMenu a').forEach((a) => a.addEventListener('cl
 // booking triggers → modal (React island nasłuchuje 'fg:book')
 document.addEventListener('click', (e) => {
   const el = (e.target as HTMLElement).closest<HTMLElement>('[data-book]');
+  if (el) track('InitiateCheckout');
   if (!el || e.metaKey || e.ctrlKey || location.pathname.startsWith('/rezerwacja')) return;
   if (!(window as any).__fgBookingReady) return; // fallback: zwykły link do /rezerwacja/
   e.preventDefault();

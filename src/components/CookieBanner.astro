@@ -1,0 +1,57 @@
+---
+// Zgoda na marketingowe cookies (Meta Pixel). Wybór w localStorage 'fg_consent' = granted | denied.
+---
+<div class="cookie-bar" id="cookieBar" role="dialog" aria-live="polite" aria-label="Pliki cookies" hidden>
+  <p>Używamy plików cookies Meta (Facebook), żeby mierzyć skuteczność naszych reklam. Możesz się zgodzić albo odrzucić — strona działa tak samo. <a href="/polityka-prywatnosci/#cookies">Więcej</a></p>
+  <div class="cookie-actions">
+    <button type="button" class="btn btn-ghost" data-consent="denied">Odrzuć</button>
+    <button type="button" class="btn" data-consent="granted">Akceptuję</button>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    var bar = document.getElementById('cookieBar');
+    if (!bar) return;
+    var v = null;
+    try { v = localStorage.getItem('fg_consent'); } catch (e) {}
+    // fbq('consent', …) dopiero po załadowaniu fbevents.js (callMethod) — inaczej kolejka się zawiesza
+    function setConsent(v, n) {
+      var f = window.fbq; if (!f) return;
+      if (f.callMethod || (n || 0) > 40) f('consent', v);
+      else setTimeout(function () { setConsent(v, (n || 0) + 1); }, 250);
+    }
+    function show() { bar.hidden = false; document.documentElement.classList.add('has-cookie-bar'); }
+    function hide() { bar.hidden = true; document.documentElement.classList.remove('has-cookie-bar'); }
+    if (v !== 'granted' && v !== 'denied') show();
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-consent]');
+      if (!b) return;
+      var c = b.getAttribute('data-consent');
+      try { localStorage.setItem('fg_consent', c); } catch (e) {}
+      setConsent(c === 'granted' ? 'grant' : 'revoke');
+      hide();
+    });
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('[data-cookie-settings]')) { e.preventDefault(); show(); }
+    });
+  })();
+</script>
+
+<style>
+  .cookie-bar {
+    position: fixed; z-index: 60; left: var(--gap); bottom: max(12px, env(safe-area-inset-bottom));
+    width: min(440px, calc(100% - 2 * var(--gap)));
+    display: grid; gap: 14px; padding: 18px 18px 16px;
+    background: rgba(20, 20, 21, 0.96); backdrop-filter: blur(14px); border: 1px solid var(--line-2);
+    font-size: 0.92rem; line-height: 1.45; color: var(--muted);
+  }
+  .cookie-bar[hidden] { display: none; }
+  .cookie-bar p { margin: 0; }
+  .cookie-bar a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+  .cookie-actions { display: flex; gap: 8px; }
+  .cookie-actions .btn { flex: 1; min-height: 46px; }
+  @media (max-width: 720px) {
+    .cookie-bar { right: var(--gap); width: auto; }
+  }
+</style>

@@ -6,7 +6,7 @@ import { rpc, errorText } from '../lib/api';
 import { SITE } from '../lib/config';
 
 export default function FleetForm() {
-  const [f, setF] = useState({ company: '', name: '', phone: '', email: '', size: '', message: '', hp: '' });
+  const [f, setF] = useState({ company: '', name: '', phone: '', email: '', size: '', message: '' });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [sent, setSent] = useState(false);
@@ -18,7 +18,7 @@ export default function FleetForm() {
     try {
       await rpc('public_inquiry', {
         p_kind: 'flota', p_name: f.name, p_phone: f.phone, p_email: f.email || null, p_company: f.company,
-        p_fleet_size: f.size, p_description: f.message, p_hp: f.hp,
+        p_fleet_size: f.size, p_description: f.message,
       });
       setSent(true);
     } catch (e) { setErr(errorText(e)); } finally { setBusy(false); }
@@ -42,7 +42,6 @@ export default function FleetForm() {
               </div>
             </div>
             <div className="field full"><label htmlFor="f-msg">Czego potrzebujecie? <span className="opt">(opcjonalnie)</span></label><textarea id="f-msg" className="textarea" rows={3} value={f.message} onChange={set('message')} placeholder="np. sezonowa wymiana opon dla 12 aut, stała obsługa serwisowa…" /></div>
-            <input className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" value={f.hp} onChange={set('hp')} name="website" />
           </div>
           {err && <p className="form-error" role="alert" style={{ marginTop: 16 }}>{err}</p>}
           <div className="bk-actions">

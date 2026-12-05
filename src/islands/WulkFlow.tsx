@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import Icon from './Icon';
 import { rpc, errorText, isoDay, parseDay, longDay, slotLabel, pad, MONTHS } from '../lib/api';
 import { SITE, WULK_SERVICES } from '../lib/config';
+import { track } from '../lib/pixel';
 
 type Slot = { hour: number; free: number };
 type Day = { day: string; open: boolean; available: boolean; slots: Slot[] };
@@ -41,7 +42,7 @@ export default function WulkFlow({ onStep, onClose }: { onStep?: (n: number) => 
   const [loading, setLoading] = useState(true);
   const [day, setDay] = useState<string | null>(null);
   const [hour, setHour] = useState<number | null>(null);
-  const [form, setForm] = useState({ name: '', phone: '', email: '', car: '', wheel: '', notes: '', hp: '' });
+  const [form, setForm] = useState({ name: '', phone: '', email: '', car: '', wheel: '', notes: '' });
   const [picked, setPicked] = useState<string[]>([]);
   const toggle = (sv: string) => { setPicked((p) => (p.includes(sv) ? p.filter((x) => x !== sv) : [...p, sv])); setErr(''); };
   const [err, setErr] = useState('');
@@ -106,10 +107,11 @@ export default function WulkFlow({ onStep, onClose }: { onStep?: (n: number) => 
     try {
       const r: Done = await rpc('public_book', {
         p_day: day, p_hour: hour, p_name: form.name, p_phone: form.phone, p_email: form.email, p_services: services.filter((x) => picked.includes(x)),
-        p_car: form.car, p_wheel_size: form.wheel, p_notes: form.notes, p_hp: form.hp,
+        p_car: form.car, p_wheel_size: form.wheel, p_notes: form.notes,
       });
       setDone(r);
       setStep(2);
+      track('Schedule', { content_name: r.service || 'Wulkanizacja' });
     } catch (e: any) {
       setErr(errorText(e));
       if (e?.code === 'slot_taken' || e?.code === 'slot_unavailable') {
@@ -251,7 +253,6 @@ export default function WulkFlow({ onStep, onClose }: { onStep?: (n: number) => 
               <label htmlFor="w-notes">Uwagi <span className="opt">(opcjonalnie)</span></label>
               <textarea id="w-notes" className="textarea" rows={3} value={form.notes} onChange={set('notes')} placeholder="np. opony na przechowaniu u Was" />
             </div>
-            <input className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" value={form.hp} onChange={set('hp')} name="website" />
           </div>
           <AnimatePresence>{err && <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="form-error" role="alert" style={{ marginTop: 16 }}>{err}</motion.p>}</AnimatePresence>
           <div className="bk-actions">

@@ -6,6 +6,7 @@ import imgWulk from '../assets/photos/tire-changer.jpg';
 import imgMech from '../assets/photos/mechanic-engine.jpg';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import CookieBanner from '../components/CookieBanner.astro';
 import BookingModal from '../islands/BookingModal.tsx';
 import { SITE } from '../lib/config';
 
@@ -100,6 +101,24 @@ const R = 146;
         if (seen || matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('no-pl', 'is-ready');
       })();
     </script>
+    {!bare && (
+      <script is:inline>
+        /* Meta Pixel Code — zgoda: CookieBanner.astro (localStorage fg_consent) */
+        !function(f,b,e,v,n,t,s)
+        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+        n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];
+        s.parentNode.insertBefore(t,s)}(window, document,'script',
+        'https://connect.facebook.net/en_US/fbevents.js');
+        /* bez zgody: revoke. Uwaga: revoke + grant w kolejce przed załadowaniem fbevents.js blokuje zdarzenia */
+        var fgOk = false; try { fgOk = localStorage.getItem('fg_consent') === 'granted'; } catch (e) {}
+        if (!fgOk) fbq('consent', 'revoke');
+        fbq('init', '1881920569481900');
+        fbq('track', 'PageView');
+      </script>
+    )}
     <slot name="head" />
   </head>
   <body>
@@ -134,6 +153,7 @@ const R = 146;
     </main>
     {!bare && <Footer />}
     {!bare && <BookingModal client:idle images={bookingImages} />}
+    {!bare && <CookieBanner />}
 
     {!bare && (
       <div class="mobile-cta" id="mobileCta">

@@ -3,10 +3,11 @@ import { AnimatePresence, motion } from 'motion/react';
 import Icon from './Icon';
 import { rpc, errorText } from '../lib/api';
 import { SITE } from '../lib/config';
+import { track } from '../lib/pixel';
 import { stepAnim } from './WulkFlow';
 
 export default function MechForm({ onClose, compactIntro = false }: { onClose?: () => void; compactIntro?: boolean }) {
-  const [f, setF] = useState({ name: '', contact: '', make: '', model: '', year: '', description: '', preferred: '', hp: '' });
+  const [f, setF] = useState({ name: '', contact: '', make: '', model: '', year: '', description: '', preferred: '' });
   const [extras, setExtras] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -23,9 +24,10 @@ export default function MechForm({ onClose, compactIntro = false }: { onClose?: 
         p_kind: 'mechanika', p_name: f.name,
         p_phone: isMail ? null : f.contact, p_email: isMail ? f.contact.trim() : null,
         p_make: f.make, p_model: f.model, p_year: f.year, p_description: f.description,
-        p_preferred_date: f.preferred, p_extras: extras, p_hp: f.hp,
+        p_preferred_date: f.preferred, p_extras: extras,
       });
       setSent(true);
+      track('Schedule', { content_name: 'Mechanika' });
     } catch (e) {
       setErr(errorText(e));
     } finally {
@@ -83,7 +85,6 @@ export default function MechForm({ onClose, compactIntro = false }: { onClose?: 
                   <label className="check"><input type="checkbox" checked={extras.includes('auto-zastepcze')} onChange={() => toggle('auto-zastepcze')} /><div><strong>Samochód zastępczy</strong><span>Na czas serwisu</span></div></label>
                 </div>
               </div>
-              <input className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" value={f.hp} onChange={set('hp')} name="website" />
             </div>
             <AnimatePresence>{err && <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="form-error" role="alert" style={{ marginTop: 16 }}>{err}</motion.p>}</AnimatePresence>
             <div className="bk-actions">
