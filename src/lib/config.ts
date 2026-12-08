@@ -5,8 +5,8 @@ export const SUPABASE_KEY = 'sb_publishable_ymx4nTMncU-79xaz-TCjgQ_vlbCZR2S';
 export const SITE = {
   name: 'Fastline Garage',
   url: 'https://fastline-garage.pl',
-  phone: '603 102 665',
-  phoneHref: 'tel:+48603102665',
+  phone: '696 696 948',
+  phoneHref: 'tel:+48696696948',
   email: 'biuro@fastline-garage.pl',
   street: 'ul. Marii Pawlikowskiej-Jasnorzewskiej 31',
   postal: '95-100',
