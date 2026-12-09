@@ -19,9 +19,9 @@ export function Choice({ onPick, images }: { onPick: (k: Kind) => void; images: 
       <p className="bk-sub">Wybierz, czego potrzebujesz.</p>
       <div className="bk-choice">
         {([
+          ...(promo ? [['przeglad', PROMO.name, `Sprawdzimy auto przed wyjazdem. Wizyta 30 minut, terminy do ${PROMO.untilLabel}.`, 'shield', images.promo, 'Wybierz termin']] as const : []),
           ['wulkanizacja', 'Wulkanizacja', 'Wybierz dzień i godzinę online — od razu potwierdzimy termin.', 'wheel', images.wulk, 'Wybierz termin'],
           ['mechanika', 'Mechanika', 'Zadzwoń lub opisz problem — ustalimy zakres prac i termin.', 'wrench', images.mech, 'Umów wizytę w warsztacie'],
-          ...(promo ? [['przeglad', PROMO.name, `Sprawdzimy auto przed wyjazdem. Wizyta 30 minut, terminy do ${PROMO.untilLabel}.`, 'shield', images.promo, 'Wybierz termin']] as const : []),
         ] as const).map(([k, t, d, ic, img, go], i) => (
           <motion.button
             key={k}
