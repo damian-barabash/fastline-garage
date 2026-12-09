@@ -25,3 +25,16 @@ export const WULK_SERVICES = [
   'Przechowywanie opon',
   'Utylizacja opon',
 ];
+
+// Akcja „Przegląd przed Świętami” — wizyta 30 min na stanowisku wulkanizacji (migracja 0007).
+// Data i cena muszą się zgadzać z settings.promo_until / promo_price w bazie.
+export const PROMO = {
+  name: 'Przegląd przed Świętami',
+  price: 79,
+  until: '2026-12-23',
+  untilLabel: '23 grudnia',
+};
+export const promoActive = (today = new Date()) => {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${today.getFullYear()}-${p(today.getMonth() + 1)}-${p(today.getDate())}` <= PROMO.until;
+};

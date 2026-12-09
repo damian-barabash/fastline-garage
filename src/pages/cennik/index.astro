@@ -4,7 +4,7 @@ import PageHero from '../../components/PageHero.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import Icon from '../../components/Icon.astro';
 import img from '../../assets/photos/tire-tread.jpg';
-import { PRICE_SERVICES, SIZES, RIM_LABEL, zl, type Rim } from '../../lib/prices';
+import { PRICE_SERVICES, SIZES, RIM_LABEL, MECH_GROUPS, MECH_NOTES, zl, type Rim } from '../../lib/prices';
 import { crumbsSchema, serviceSchema } from '../../lib/schema';
 import { SITE } from '../../lib/config';
 
@@ -12,19 +12,22 @@ const groups: { rim: Rim; rows: number[] }[] = (['stal', 'alu'] as Rim[]).map((r
   rim, rows: SIZES.map((s, i) => (s.rim === rim ? i : -1)).filter((i) => i >= 0),
 }));
 const from = (one: number[]) => zl(Math.min(...one) * 4).replace(',00', '');
+const fromMech = (rows: [string, string, number, number, string][]) => zl(Math.min(...rows.map((r) => r[2]))).replace(',00', '');
 ---
 <Base
-  title="Cennik wulkanizacji Zgierz — wymiana opon i kół | Fastline Garage"
-  description="Cennik wymiany opon i kół w Zgierzu: na aucie z wyważeniem, całe koła, koła luzem. Felgi stalowe i aluminiowe do 22″. Ceny brutto za koło i komplet."
-  schema={[crumbsSchema('Cennik', '/cennik/'), serviceSchema('Wymiana opon i kół', '/cennik/', PRICE_SERVICES.map((s) => `${s.title} ${s.sub}`))]}
+  title="Cennik wulkanizacji i mechaniki Zgierz | Fastline Garage"
+  description="Cennik Fastline Garage w Zgierzu: wymiana opon i kół (felgi do 22″) oraz mechanika — olej i filtry, hamulce, zawieszenie. Ceny brutto, standard i premium."
+  schema={[crumbsSchema('Cennik', '/cennik/'),
+    serviceSchema('Wymiana opon i kół', '/cennik/', PRICE_SERVICES.map((s) => `${s.title} ${s.sub}`)),
+    serviceSchema('Mechanika samochodowa', '/cennik/#mechanika', MECH_GROUPS.flatMap((g) => g.rows.map((r) => r[0])))]}
 >
-  <PageHero title="Cennik wulkanizacji" crumb="Cennik" image={img}
-    lead="Samochody osobowe. Ceny brutto za jedno koło i komplet czterech kół.">
-    <a class="btn btn-lg" href="/rezerwacja/?typ=wulkanizacja" data-book="wulkanizacja">Wybierz termin <Icon name="chev" class="arrow" /></a>
-    <a class="btn btn-ghost btn-lg" href={SITE.phoneHref}><Icon name="phone" />{SITE.phone}</a>
+  <PageHero title="Cennik" crumb="Cennik" image={img}
+    lead="Samochody osobowe, ceny brutto. Wulkanizacja — za koło i komplet, mechanika — za robociznę.">
+    <a class="btn btn-lg" href="#wulkanizacja">Wulkanizacja</a>
+    <a class="btn btn-ghost btn-lg" href="#mechanika">Mechanika</a>
   </PageHero>
 
-  <section class="block" aria-labelledby="price-title">
+  <section class="block" id="wulkanizacja" aria-labelledby="price-title">
     <div class="wrap price-layout" data-prices>
       <aside class="price-nav">
         <h2 id="price-title" class="h2">Wymiana opon i kół</h2>
@@ -72,10 +75,59 @@ const from = (one: number[]) => zl(Math.min(...one) * 4).replace(',00', '');
     </div>
   </section>
 
-  <CtaBand title="Znasz cenę, wybierz godzinę" type="wulkanizacja" />
+  <section class="block" id="mechanika" aria-labelledby="mech-price-title">
+    <div class="wrap price-layout" data-prices>
+      <aside class="price-nav">
+        <h2 id="mech-price-title" class="h2">Mechanika</h2>
+        <p class="muted">Ceny za robociznę. Części, olej i płyny rozliczamy oddzielnie.</p>
+        <div class="price-tabs" role="tablist" aria-label="Kategoria">
+          {MECH_GROUPS.map((g, i) => (
+            <button class={`price-tab ${i === 0 ? 'on' : ''}`} role="tab" id={`tab-m-${g.id}`} aria-controls={`p-m-${g.id}`} aria-selected={i === 0 ? 'true' : 'false'} data-tab={`m-${g.id}`}>
+              <span class="t">{g.title}</span>
+              <span class="f">od {fromMech(g.rows)}</span>
+            </button>
+          ))}
+        </div>
+      </aside>
+
+      <div class="price-panels">
+        {MECH_GROUPS.map((g, i) => (
+          <div class={`price-panel ${i === 0 ? 'on' : ''}`} role="tabpanel" id={`p-m-${g.id}`} aria-labelledby={`tab-m-${g.id}`} data-panel={`m-${g.id}`}>
+            <header class="pp-head">
+              <h3 class="h3">{g.title}</h3>
+              <p class="muted">Standard — większość aut osobowych. Premium — m.in. Audi A6, BMW serii 5, Mercedes-Benz klasy E.</p>
+            </header>
+            <table class="ptable mtable">
+              <caption class="sr-only">{g.title} — ceny brutto za robociznę</caption>
+              <thead><tr><th scope="col">Usługa</th><th scope="col">Standard</th><th scope="col">Premium</th></tr></thead>
+              <tbody>
+                {g.rows.map(([name, unit, std, prem, scope], n) => (
+                  <tr style={`--i:${n}`}>
+                    <th scope="row">{name}<small>{unit} · {scope}</small></th>
+                    <td class="sum">{zl(std)}</td>
+                    <td>{zl(prem)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="block tight" aria-label="Warunki wyceny mechaniki">
+    <div class="wrap cards-3">
+      <div class="card"><h3 class="h3">Standard czy premium</h3><p>{MECH_NOTES[0]}</p></div>
+      <div class="card"><h3 class="h3">Stała cena za robociznę</h3><p>{MECH_NOTES[1]}</p></div>
+      <div class="card"><h3 class="h3">Bez niespodzianek</h3><p>{MECH_NOTES[2]}</p></div>
+    </div>
+  </section>
+
+  <CtaBand title="Znasz cenę, umów wizytę" />
 </Base>
 <script>
-  const root = document.querySelector<HTMLElement>('[data-prices]');
+  document.querySelectorAll<HTMLElement>('[data-prices]').forEach((root) => {
   const tabs = [...(root?.querySelectorAll<HTMLButtonElement>('[data-tab]') ?? [])];
   const panels = [...(root?.querySelectorAll<HTMLElement>('[data-panel]') ?? [])];
   root?.classList.add('js');
@@ -96,4 +148,5 @@ const from = (one: number[]) => zl(Math.min(...one) * 4).replace(',00', '');
     });
   });
   show(tabs[0]?.dataset.tab ?? '');
+  });
 </script>

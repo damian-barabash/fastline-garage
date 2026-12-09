@@ -1,0 +1,32 @@
+---
+import { Image } from 'astro:assets';
+import img from '../../assets/photos/engine-belts.jpg';
+import Icon from '../Icon.astro';
+import { PROMO, promoActive } from '../../lib/config';
+// sekcja znika sama po PROMO.until: przy buildzie i (dla starego HTML w cache) skryptem po stronie klienta
+const show = promoActive();
+---
+{show && (
+  <section class="block promo-sec" id="przeglad" aria-labelledby="promo-title" data-promo-until={PROMO.until}>
+    <div class="wrap">
+      <div class="promo">
+        <div class="promo-photo px" data-px="10"><Image src={img} alt="Komora silnika — paski i osprzęt" widths={[600, 900, 1300]} sizes="(max-width: 900px) 100vw, 45vw" format="webp" quality={70} /></div>
+        <div class="promo-body">
+          <h2 id="promo-title" class="h2">{PROMO.name}</h2>
+          <p class="muted">Jedziesz na Święta? Sprawdzimy auto przed drogą. Wizyta trwa 30 minut, termin wybierasz online — tak samo jak przy wymianie opon.</p>
+          <div class="promo-price"><b>{PROMO.price} zł</b><span class="muted">brutto · terminy do {PROMO.untilLabel}</span></div>
+          <div class="svc-cta">
+            <a class="btn btn-lg" href="/rezerwacja/?typ=przeglad" data-book="przeglad">Wybierz termin <Icon name="chev" class="arrow" /></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+)}
+<script is:inline>
+  (function () {
+    var s = document.querySelector('[data-promo-until]'); if (!s) return;
+    var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+    if (d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) > s.getAttribute('data-promo-until')) s.remove();
+  })();
+</script>

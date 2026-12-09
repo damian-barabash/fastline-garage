@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import Icon from '../../islands/Icon';
-import { errorText, longDay, slotLabel, pad } from '../../lib/api';
+import { errorText, longDay, slotLabel } from '../../lib/api';
 import { api, Btn, Drawer, D, Confirm, useToast, BOOKING_STATUS, SOURCE, fmtDT } from '../ui';
 
 // kilka usług w jednym polu „A, B” — kolejność jak w ustawieniach, nieznane wpisy zostają na końcu
@@ -12,7 +12,7 @@ const toggleSvc = (v: string | undefined, sv: string, all: string[]) => {
 };
 
 export type BookingDraft = {
-  id?: string; day: string; hour: number | null; station: number | null;
+  id?: string; day: string; hour: number | null; minute?: number; station: number | null; kind?: 'wulkanizacja' | 'przeglad'; duration?: number;
   service?: string; name?: string; phone?: string; email?: string; car?: string; wheel_size?: string; notes?: string; internal_note?: string;
   status?: string; source?: string; ref?: string; created_at?: string; client_id?: string | null;
 };
@@ -38,7 +38,17 @@ export default function BookingDrawer({ draft, onClose, onSaved }: { draft: Book
   const day = sched?.days?.[0];
   const st = sched?.settings;
   const hours: number[] = st ? Array.from({ length: st.close_hour - st.open_hour }, (_, i) => st.open_hour + i) : [];
-  const taken = (h: number) => (sched?.bookings ?? []).filter((b: any) => b.hour === h && b.id !== f?.id);
+  const promo = f?.kind === 'przeglad';
+  const dur = promo ? 30 : 60;
+  // wizyty na tym samym stanowisku, które nachodzą na wybrany przedział (godzina lub pół godziny)
+  const taken = (h: number, m = 0) => (sched?.bookings ?? []).filter((b: any) => b.hour === h && b.id !== f?.id
+    && ((b.duration ?? 60) === 60 || dur === 60 || (b.minute ?? 0) === m));
+  const freeAt = (h: number, m = 0) => cap(h) - new Set(taken(h, m).map((b: any) => b.station)).size;
+  const times: [number, number][] = hours.flatMap((h) => (promo ? [[h, 0], [h, 30]] : [[h, 0]]) as [number, number][]);
+  const setKind = (k: 'wulkanizacja' | 'przeglad') => setF((p) => ({
+    ...p!, kind: k, minute: k === 'przeglad' ? (p!.minute ?? 0) : 0, station: null,
+    service: k === 'przeglad' ? (p!.service || 'Przegląd przed Świętami') : (p!.service === 'Przegląd przed Świętami' ? '' : p!.service),
+  }));
   const cap = (h: number) => day?.capacity?.[String(h)] ?? 0;
   const stationsMax = day?.stations ?? st?.stations ?? 2;
 
@@ -46,8 +56,8 @@ export default function BookingDrawer({ draft, onClose, onSaved }: { draft: Book
     if (!f) return;
     setBusy(true); setErr('');
     try {
-      await api('admin_booking_save', { p: { ...f, hour: f.hour, station: f.station ?? '', status: status ?? f.status ?? 'confirmed', source: f.source ?? 'phone' } });
-      toast({ kind: 'ok', title: editing ? (status ? `Status: ${BOOKING_STATUS[status]}` : 'Zapisano zmiany') : 'Wizyta dodana do grafiku', text: `${longDay(f.day)} · ${slotLabel(Number(f.hour))}` });
+      await api('admin_booking_save', { p: { ...f, hour: f.hour, minute: promo ? (f.minute ?? 0) : 0, kind: f.kind ?? 'wulkanizacja', station: f.station ?? '', status: status ?? f.status ?? 'confirmed', source: f.source ?? 'phone' } });
+      toast({ kind: 'ok', title: editing ? (status ? `Status: ${BOOKING_STATUS[status]}` : 'Zapisano zmiany') : 'Wizyta dodana do grafiku', text: `${longDay(f.day)} · ${slotLabel(Number(f.hour), promo ? (f.minute ?? 0) : 0, dur)}` });
       onSaved();
     } catch (e) { setErr(errorText(e)); }
     finally { setBusy(false); setConfirm(null); }
@@ -83,13 +93,21 @@ export default function BookingDrawer({ draft, onClose, onSaved }: { draft: Book
           )}
           <D className="d-section">Termin</D>
           <D className="form-grid">
+            <div className="field full"><label>Rodzaj wizyty</label>
+              <div className="chips">
+                <button type="button" className="chip" aria-pressed={!promo} onClick={() => setKind('wulkanizacja')}>Wulkanizacja · 60 min</button>
+                <button type="button" className="chip" aria-pressed={promo} onClick={() => setKind('przeglad')}>Przegląd przed Świętami · 30 min</button>
+              </div>
+            </div>
             <div className="field"><label>Dzień</label><input type="date" className="input" value={f.day} onChange={(e) => setF({ ...f, day: e.target.value, hour: null, station: null })} /></div>
             <div className="field"><label>Godzina</label>
-              <select className="input select" value={f.hour ?? ''} onChange={(e) => setF({ ...f, hour: e.target.value === '' ? null : Number(e.target.value), station: null })}>
+              <select className="input select" value={f.hour === null ? '' : f.hour * 60 + (promo ? (f.minute ?? 0) : 0)}
+                onChange={(e) => { const v = e.target.value === '' ? null : Number(e.target.value); setF({ ...f, hour: v === null ? null : Math.floor(v / 60), minute: v === null ? 0 : v % 60, station: null }); }}>
                 <option value="">— wybierz —</option>
-                {hours.map((h) => {
-                  const free = cap(h) - taken(h).length;
-                  return <option key={h} value={h} disabled={free <= 0 && f.hour !== h}>{pad(h)}:00–{pad(h + 1)}:00 · {cap(h) === 0 ? 'zamknięte' : `wolne ${Math.max(free, 0)}/${cap(h)}`}</option>;
+                {times.map(([h, m]) => {
+                  const free = freeAt(h, m);
+                  const mine = f.hour === h && (f.minute ?? 0) === m;
+                  return <option key={h * 60 + m} value={h * 60 + m} disabled={free <= 0 && !mine}>{slotLabel(h, m, dur)} · {cap(h) === 0 ? 'zamknięte' : `wolne ${Math.max(free, 0)}/${cap(h)}`}</option>;
                 })}
               </select>
             </div>
@@ -97,7 +115,7 @@ export default function BookingDrawer({ draft, onClose, onSaved }: { draft: Book
               <div className="chips">
                 <button type="button" className="chip" aria-pressed={!f.station} onClick={() => setF({ ...f, station: null })}>Automatycznie</button>
                 {Array.from({ length: stationsMax }, (_, i) => i + 1).map((s) => {
-                  const busyS = f.hour !== null && taken(f.hour).some((b: any) => b.station === s);
+                  const busyS = f.hour !== null && taken(f.hour, promo ? (f.minute ?? 0) : 0).some((b: any) => b.station === s);
                   return <button type="button" key={s} className="chip" aria-pressed={f.station === s} disabled={busyS} style={busyS ? { opacity: 0.35 } : undefined} onClick={() => setF({ ...f, station: s })}>Stanowisko {s}</button>;
                 })}
               </div>
@@ -111,9 +129,9 @@ export default function BookingDrawer({ draft, onClose, onSaved }: { draft: Book
             <div className="field full"><label>Usługi</label>
               <input className="input" list="svc-list" value={f.service ?? ''} onChange={set('service')} placeholder="np. Wymiana opon" />
               <datalist id="svc-list">{(st?.services ?? []).map((s: string) => <option key={s} value={s} />)}</datalist>
-              <div className="chips" style={{ marginTop: 4 }}>
+              {!promo && <div className="chips" style={{ marginTop: 4 }}>
                 {(st?.services ?? []).map((s: string) => <button type="button" key={s} className="chip" style={{ padding: '7px 12px', fontSize: '.8rem' }} aria-pressed={svcList(f.service).includes(s)} onClick={() => setF({ ...f, service: toggleSvc(f.service, s, st?.services ?? []) })}>{s}</button>)}
-              </div>
+              </div>}
             </div>
             <div className="field"><label>Auto</label><input className="input" value={f.car ?? ''} onChange={set('car')} placeholder="np. Audi A4" /></div>
             <div className="field"><label>Rozmiar kół</label><input className="input" value={f.wheel_size ?? ''} onChange={set('wheel_size')} placeholder="np. 225/45 R17" /></div>

@@ -83,7 +83,7 @@ function Shell({ user, onOut }: { user: User; onOut: () => void }) {
       if (nb.length || ni.length) {
         beep();
         setTick((t) => t + 1);
-        nb.forEach((b) => toast({ kind: 'new', title: `Nowa rezerwacja: ${b.name}`, text: `${longDay(b.day)}, ${String(b.hour).padStart(2, '0')}:00 · ${b.service}`, onClick: () => go('grafik', `d=${b.day}`) }));
+        nb.forEach((b) => toast({ kind: 'new', title: `Nowa rezerwacja: ${b.name}`, text: `${longDay(b.day)}, ${String(b.hour).padStart(2, '0')}:${String(b.minute ?? 0).padStart(2, '0')} · ${b.service}`, onClick: () => go('grafik', `d=${b.day}`) }));
         ni.forEach((i) => toast({ kind: 'new', title: i.kind === 'flota' ? `Zapytanie flotowe: ${i.company || i.name}` : `Zapytanie — mechanika: ${i.name}`, text: [i.make, i.model].filter(Boolean).join(' ') || i.description?.slice(0, 60), onClick: () => go('zapytania', `id=${i.id}`) }));
         if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
           const n = nb.length + ni.length;

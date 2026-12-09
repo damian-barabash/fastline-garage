@@ -42,7 +42,7 @@ export default function Dashboard({ tick, go, onBooking }: { tick: number; go: (
                 {d.today_bookings.map((b: any, i: number) => (
                   <motion.button key={b.id} className="row" onClick={() => onBooking(b)} initial={{ opacity: 0, x: -14 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 + i * 0.04 }}
                     style={b.hour === d.now_hour ? { borderColor: 'rgba(237,27,40,.5)' } : undefined}>
-                    <span className="time">{pad(b.hour)}:00</span>
+                    <span className="time">{pad(b.hour)}:{pad(b.minute ?? 0)}</span>
                     <div className="main"><b>{b.name}</b><small>{b.service}{b.car ? ` · ${b.car}` : ''} · stan. {b.station}</small></div>
                     <span className={`pill ${b.status}`}>{b.status === 'done' ? 'Zakończona' : b.hour === d.now_hour ? 'Teraz' : b.hour < d.now_hour ? 'Po czasie' : 'Czeka'}</span>
                   </motion.button>
@@ -66,7 +66,7 @@ export default function Dashboard({ tick, go, onBooking }: { tick: number; go: (
             <h3>Najbliższe wizyty</h3>
             {d.upcoming.length ? <div className="list">{d.upcoming.map((b: any) => (
               <button key={b.id} className="row" onClick={() => onBooking(b)}>
-                <span className="time" style={{ minWidth: 92, fontSize: '.85rem' }}>{shortDay(b.day)}<br /><span style={{ color: 'var(--muted)' }}>{slotLabel(b.hour)}</span></span>
+                <span className="time" style={{ minWidth: 92, fontSize: '.85rem' }}>{shortDay(b.day)}<br /><span style={{ color: 'var(--muted)' }}>{slotLabel(b.hour, b.minute ?? 0, b.duration ?? 60)}</span></span>
                 <div className="main"><b>{b.name}</b><small>{b.service} · {b.phone}</small></div>
                 {!b.seen && b.source === 'online' && <span className="new-dot" />}
               </button>

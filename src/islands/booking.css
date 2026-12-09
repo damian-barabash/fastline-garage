@@ -39,7 +39,10 @@
 
 /* choice */
 .bk-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-@media (max-width: 640px) { .bk-choice { grid-template-columns: 1fr; gap: 12px; } }
+.bk-opt.bk-promo { grid-column: 1 / -1; min-height: 190px; }
+.bk-opt .price { position: absolute; top: 26px; right: 26px; color: #fff; font-size: 1.6rem; font-weight: 550; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.bk-opt .price small { display: block; font-size: 0.78rem; font-weight: 400; color: var(--muted); letter-spacing: 0; text-align: right; }
+@media (max-width: 640px) { .bk-choice { grid-template-columns: 1fr; gap: 12px; } .bk-opt .price { top: 20px; right: 20px; font-size: 1.35rem; } }
 .bk-opt {
   position: relative; overflow: hidden; isolation: isolate; text-align: left;
   min-height: 260px; padding: 26px; border-radius: 0; border: 1px solid var(--line); background: #0b0b0c; cursor: pointer;
@@ -90,6 +93,9 @@
 .slots-title { font-size: 0.95rem; color: var(--muted); margin: 0 0 12px; }
 .slots-title b { color: var(--text); }
 .slots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.slots.half { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.slots.half .slot { padding: 11px 12px; }
+.slots.half .slot strong { font-size: 1rem; }
 .slot {
   position: relative; padding: 14px 14px; border-radius: 0; border: 1px solid var(--line-2); background: transparent; cursor: pointer; text-align: left;
   transition: border-color 0.25s, background 0.25s, transform 0.2s;

@@ -50,7 +50,7 @@ export default function Clients({ tick, query, onBooking }: { tick: number; quer
   const delVeh = async (id: string) => { await api('admin_vehicle_delete', { p_id: id }); const c = await api('admin_client', { p_id: form.id }); setDetail(c); reload(); };
 
   const history = detail ? [
-    ...(detail.bookings ?? []).map((b: any) => ({ k: 'b', at: `${b.day}T${String(b.hour).padStart(2, '0')}:00`, b })),
+    ...(detail.bookings ?? []).map((b: any) => ({ k: 'b', at: `${b.day}T${String(b.hour).padStart(2, '0')}:${String(b.minute ?? 0).padStart(2, '0')}`, b })),
     ...(detail.inquiries ?? []).map((i: any) => ({ k: 'i', at: i.created_at, i })),
   ].sort((a, b) => (a.at < b.at ? 1 : -1)) : [];
 
@@ -126,7 +126,7 @@ export default function Clients({ tick, query, onBooking }: { tick: number; quer
             {history.length ? <D className="list">{history.map((h: any) => h.k === 'b' ? (
               <button key={h.b.id} className="row" onClick={() => onBooking(h.b)}>
                 <Icon name="wheel" size={20} />
-                <div className="main"><b>{h.b.service}</b><small>{shortDay(h.b.day)} · {slotLabel(h.b.hour)} · {h.b.ref}</small></div>
+                <div className="main"><b>{h.b.service}</b><small>{shortDay(h.b.day)} · {slotLabel(h.b.hour, h.b.minute ?? 0, h.b.duration ?? 60)} · {h.b.ref}</small></div>
                 <span className={`pill ${h.b.status}`}>{BOOKING_STATUS[h.b.status]}</span>
               </button>
             ) : (

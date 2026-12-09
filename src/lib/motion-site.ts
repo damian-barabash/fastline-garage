@@ -44,7 +44,7 @@ if (pl && !root.classList.contains('no-pl')) {
   const bar = document.getElementById('plBar');
   const num = document.getElementById('plNum');
   const t0 = performance.now();
-  const MIN = 1500, MAX = 4000;
+  const MIN = 250, MAX = 1200;
   let loaded = document.readyState === 'complete';
   window.addEventListener('load', () => { loaded = true; });
   let shown = 0;
@@ -52,15 +52,15 @@ if (pl && !root.classList.contains('no-pl')) {
     const el = t - t0;
     // do 85% rośnie z czasem, resztę dobija dopiero po załadowaniu strony
     const target = loaded && el > MIN ? 1 : Math.min(0.85, el / MIN * 0.85);
-    shown += (target - shown) * 0.12;
-    if (target === 1 && 1 - shown < 0.004) shown = 1;
+    shown += (target - shown) * 0.35;
+    if (target === 1 && 1 - shown < 0.02) shown = 1;
     bar?.style.setProperty('--p', shown.toFixed(3));
     if (num) num.textContent = `${Math.round(shown * 100)}%`;
     if (shown < 1 && el < MAX) return requestAnimationFrame(step);
     if (num) num.textContent = '100%';
     pl.classList.add('out');
-    setTimeout(ready, 250);
-    setTimeout(() => pl.remove(), 1300);
+    setTimeout(ready, 80);
+    setTimeout(() => pl.remove(), 650);
     try { sessionStorage.setItem('fg_pl', '1'); } catch {}
   };
   requestAnimationFrame(step);

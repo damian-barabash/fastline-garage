@@ -4,10 +4,12 @@ import BookingPage from '../../islands/BookingPage.tsx';
 import { getImage } from 'astro:assets';
 import imgWulk from '../../assets/photos/tire-changer.jpg';
 import imgMech from '../../assets/photos/mechanic-engine.jpg';
+import imgPromo from '../../assets/photos/engine-belts.jpg';
 import { crumbsSchema } from '../../lib/schema';
-const [iw, im] = await Promise.all([
+const [iw, im, ip] = await Promise.all([
   getImage({ src: imgWulk, width: 720, format: 'webp', quality: 65 }),
   getImage({ src: imgMech, width: 720, format: 'webp', quality: 65 }),
+  getImage({ src: imgPromo, width: 1200, format: 'webp', quality: 65 }),
 ]);
 ---
 <Base
@@ -19,7 +21,7 @@ const [iw, im] = await Promise.all([
     <div class="wrap">
       <div style="max-width:920px;margin:0 auto">
         <h1 class="h2" style="margin-bottom:28px">Zarezerwuj wizytę</h1>
-        <BookingPage client:load images={{ wulk: iw.src, mech: im.src }} />
+        <BookingPage client:load images={{ wulk: iw.src, mech: im.src, promo: ip.src }} />
       </div>
     </div>
   </section>

@@ -2,12 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import Icon from './Icon';
 import { rpc, errorText, isoDay, parseDay, longDay, slotLabel, pad, MONTHS } from '../lib/api';
-import { SITE, WULK_SERVICES } from '../lib/config';
+import { SITE, WULK_SERVICES, PROMO } from '../lib/config';
 import { track } from '../lib/pixel';
 
-type Slot = { hour: number; free: number };
+type Slot = { hour: number; minute?: number; free: number };
 type Day = { day: string; open: boolean; available: boolean; slots: Slot[] };
-type Done = { ref: string; day: string; hour: number; service: string; name: string; email?: string };
+type Done = { ref: string; day: string; hour: number; minute?: number; duration?: number; service: string; name: string; email?: string };
+export type FlowKind = 'wulkanizacja' | 'przeglad';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 export const stepAnim = {
@@ -18,12 +19,15 @@ export const stepAnim = {
 
 function icsFile(d: Done) {
   const ymd = d.day.replace(/-/g, '');
+  const start = d.hour * 60 + (d.minute ?? 0);
+  const end = start + (d.duration ?? 60);
+  const hm = (t: number) => `${pad(Math.floor(t / 60))}${pad(t % 60)}00`;
   const body = [
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Fastline Garage//PL', 'BEGIN:VEVENT',
     `UID:${d.ref}@fastline-garage.pl`,
     `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`,
-    `DTSTART;TZID=Europe/Warsaw:${ymd}T${pad(d.hour)}0000`,
-    `DTEND;TZID=Europe/Warsaw:${ymd}T${pad(d.hour + 1)}0000`,
+    `DTSTART;TZID=Europe/Warsaw:${ymd}T${hm(start)}`,
+    `DTEND;TZID=Europe/Warsaw:${ymd}T${hm(end)}`,
     `SUMMARY:Fastline Garage — ${d.service}`,
     `LOCATION:Fastline Garage\\, ${SITE.street}\\, ${SITE.postal} ${SITE.city}`,
     `DESCRIPTION:Rezerwacja ${d.ref}. Tel. ${SITE.phone}`,
@@ -32,7 +36,9 @@ function icsFile(d: Done) {
   return URL.createObjectURL(new Blob([body], { type: 'text/calendar' }));
 }
 
-export default function WulkFlow({ onStep, onClose }: { onStep?: (n: number) => void; onClose?: () => void }) {
+export default function WulkFlow({ onStep, onClose, kind = 'wulkanizacja' }: { onStep?: (n: number) => void; onClose?: () => void; kind?: FlowKind }) {
+  const promo = kind === 'przeglad';
+  const dur = promo ? 30 : 60;
   const [step, setStep] = useState(0);
   const [services, setServices] = useState<string[]>(WULK_SERVICES);
   const [today, setToday] = useState<string>(isoDay(new Date()));
@@ -42,6 +48,7 @@ export default function WulkFlow({ onStep, onClose }: { onStep?: (n: number) => 
   const [loading, setLoading] = useState(true);
   const [day, setDay] = useState<string | null>(null);
   const [hour, setHour] = useState<number | null>(null);
+  const [minute, setMinute] = useState(0);
   const [form, setForm] = useState({ name: '', phone: '', email: '', car: '', wheel: '', notes: '' });
   const [picked, setPicked] = useState<string[]>([]);
   const toggle = (sv: string) => { setPicked((p) => (p.includes(sv) ? p.filter((x) => x !== sv) : [...p, sv])); setErr(''); };
@@ -64,7 +71,7 @@ export default function WulkFlow({ onStep, onClose }: { onStep?: (n: number) => 
     const from = isoDay(m);
     const to = isoDay(new Date(m.getFullYear(), m.getMonth() + 1, 0));
     try {
-      const res: Day[] = await rpc('public_availability', { p_from: from, p_to: to });
+      const res: Day[] = await rpc('public_availability', promo ? { p_from: from, p_to: to, p_kind: 'przeglad' } : { p_from: from, p_to: to });
       const map: Record<string, Day> = {};
       res.forEach((d) => (map[d.day] = d));
       setDays((prev) => ({ ...prev, ...map }));
@@ -95,23 +102,25 @@ export default function WulkFlow({ onStep, onClose }: { onStep?: (n: number) => 
 
   const t0 = parseDay(today);
   const canPrev = month > new Date(t0.getFullYear(), t0.getMonth(), 1);
-  const maxDate = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate() + horizon);
+  const maxDate = promo ? parseDay(PROMO.until) : new Date(t0.getFullYear(), t0.getMonth(), t0.getDate() + horizon);
   const canNext = new Date(month.getFullYear(), month.getMonth() + 1, 1) <= maxDate;
   const sel = day ? days[day] : null;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!picked.length) return setErr('Wybierz co najmniej jedną usługę.');
+    if (!promo && !picked.length) return setErr('Wybierz co najmniej jedną usługę.');
     if (form.car.trim().length < 2) return setErr('Podaj model auta.');
     setBusy(true); setErr('');
     try {
       const r: Done = await rpc('public_book', {
-        p_day: day, p_hour: hour, p_name: form.name, p_phone: form.phone, p_email: form.email, p_services: services.filter((x) => picked.includes(x)),
-        p_car: form.car, p_wheel_size: form.wheel, p_notes: form.notes,
+        p_day: day, p_hour: hour, p_name: form.name, p_phone: form.phone, p_email: form.email,
+        p_services: promo ? [] : services.filter((x) => picked.includes(x)),
+        p_car: form.car, p_wheel_size: promo ? '' : form.wheel, p_notes: form.notes,
+        ...(promo ? { p_kind: 'przeglad', p_minute: minute } : {}),
       });
       setDone(r);
       setStep(2);
-      track('Schedule', { content_name: r.service || 'Wulkanizacja' });
+      track('Schedule', { content_name: r.service || (promo ? PROMO.name : 'Wulkanizacja') });
     } catch (e: any) {
       setErr(errorText(e));
       if (e?.code === 'slot_taken' || e?.code === 'slot_unavailable') {
@@ -131,7 +140,9 @@ export default function WulkFlow({ onStep, onClose }: { onStep?: (n: number) => 
       {step === 0 && (
         <motion.div key="cal" {...stepAnim}>
           <h2 className="bk-h">Wybierz termin</h2>
-          <p className="bk-sub">Wizyta trwa 60 minut. Przyjmujemy od 8:00 do 16:00.</p>
+          <p className="bk-sub">{promo
+            ? <>Przegląd trwa 30 minut, cena {PROMO.price} zł. Terminy do {PROMO.untilLabel}.</>
+            : <>Wizyta trwa 60 minut. Wybierz dzień i godzinę.</>}</p>
           <div className="cal-wrap">
             <div className="cal">
               <div className="cal-head">
@@ -173,23 +184,23 @@ export default function WulkFlow({ onStep, onClose }: { onStep?: (n: number) => 
               <AnimatePresence mode="wait">
                 <motion.div key={day ?? 'none'} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.35, ease }}>
                   {loading && !sel ? (
-                    <div className="slots">{Array.from({ length: 8 }, (_, i) => <div key={i} className="skeleton" style={{ height: 62 }} />)}</div>
+                    <div className={`slots ${promo ? 'half' : ''}`}>{Array.from({ length: promo ? 12 : 8 }, (_, i) => <div key={i} className="skeleton" style={{ height: 62 }} />)}</div>
                   ) : sel ? (
                     <>
                       <p className="slots-title">Dostępne godziny · <b>{longDay(sel.day)}</b></p>
-                      <div className="slots">
+                      <div className={`slots ${promo ? 'half' : ''}`}>
                         {sel.slots.map((s, i) => (
                           <motion.button
-                            key={s.hour}
-                            className={`slot ${hour === s.hour ? 'sel' : ''}`}
+                            key={`${s.hour}-${s.minute ?? 0}`}
+                            className={`slot ${hour === s.hour && minute === (s.minute ?? 0) ? 'sel' : ''}`}
                             disabled={s.free <= 0}
                             initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0, transition: { delay: i * 0.035 } }}
+                            animate={{ opacity: 1, y: 0, transition: { delay: Math.min(i * 0.025, 0.4) } }}
                             whileTap={{ scale: 0.95 }}
-                            onClick={() => { setHour(s.hour); setErr(''); setTimeout(() => setStep(1), 160); }}
+                            onClick={() => { setHour(s.hour); setMinute(s.minute ?? 0); setErr(''); setTimeout(() => setStep(1), 160); }}
                           >
-                            <strong>{slotLabel(s.hour)}</strong>
-                            <small className={s.free === 1 ? 'last' : ''}>{s.free <= 0 ? 'zajęte' : s.free === 1 ? 'ostatnie stanowisko' : 'wolne'}</small>
+                            <strong>{promo ? `${pad(s.hour)}:${pad(s.minute ?? 0)}` : slotLabel(s.hour)}</strong>
+                            <small className={s.free === 1 ? 'last' : ''}>{s.free <= 0 ? 'zajęte' : s.free === 1 ? (promo ? 'ostatnie' : 'ostatnie stanowisko') : 'wolne'}</small>
                           </motion.button>
                         ))}
                       </div>
@@ -208,10 +219,10 @@ export default function WulkFlow({ onStep, onClose }: { onStep?: (n: number) => 
       {step === 1 && day && hour !== null && (
         <motion.form key="form" {...stepAnim} onSubmit={submit} noValidate={false}>
           <h2 className="bk-h">Twoje dane</h2>
-          <p className="bk-sub">Imię, telefon, e-mail, model auta i usługi — możesz zaznaczyć kilka.</p>
+          <p className="bk-sub">{promo ? 'Imię, telefon, e-mail i model auta.' : 'Imię, telefon, e-mail, model auta i usługi — możesz zaznaczyć kilka.'}</p>
           <div className="picked">
             <Icon name="calendar" />
-            <span><b>{longDay(day)}</b> · {slotLabel(hour)}</span>
+            <span><b>{longDay(day)}</b> · {slotLabel(hour, minute, dur)}{promo && <> · {PROMO.name}, {PROMO.price} zł</>}</span>
             <button type="button" onClick={() => setStep(0)}>Zmień termin</button>
           </div>
           <div className="form-grid">
@@ -227,7 +238,7 @@ export default function WulkFlow({ onStep, onClose }: { onStep?: (n: number) => 
               <label htmlFor="w-email">E-mail</label>
               <input id="w-email" className="input" required type="email" inputMode="email" autoComplete="email" value={form.email} onChange={set('email')} placeholder="np. anna@gmail.com" />
             </div>
-            <div className="field full">
+            {!promo && <div className="field full">
               <span className="label">Usługi <span className="opt">(możesz wybrać kilka)</span></span>
               <div className="chips" role="group" aria-label="Usługi">
                 {services.map((s) => {
@@ -240,18 +251,18 @@ export default function WulkFlow({ onStep, onClose }: { onStep?: (n: number) => 
                   );
                 })}
               </div>
-            </div>
-            <div className="field">
+            </div>}
+            <div className={`field ${promo ? 'full' : ''}`}>
               <label htmlFor="w-car">Model auta</label>
               <input id="w-car" className="input" required minLength={2} autoComplete="off" value={form.car} onChange={set('car')} placeholder="np. Skoda Octavia" />
             </div>
-            <div className="field">
+            {!promo && <div className="field">
               <label htmlFor="w-wheel">Rozmiar kół <span className="opt">(opcjonalnie)</span></label>
               <input id="w-wheel" className="input" value={form.wheel} onChange={set('wheel')} placeholder="np. 205/55 R16" />
-            </div>
+            </div>}
             <div className="field full">
               <label htmlFor="w-notes">Uwagi <span className="opt">(opcjonalnie)</span></label>
-              <textarea id="w-notes" className="textarea" rows={3} value={form.notes} onChange={set('notes')} placeholder="np. opony na przechowaniu u Was" />
+              <textarea id="w-notes" className="textarea" rows={3} value={form.notes} onChange={set('notes')} placeholder={promo ? 'np. stuka coś z przodu przy hamowaniu' : 'np. opony na przechowaniu u Was'} />
             </div>
           </div>
           <AnimatePresence>{err && <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="form-error" role="alert" style={{ marginTop: 16 }}>{err}</motion.p>}</AnimatePresence>
@@ -277,8 +288,9 @@ export default function WulkFlow({ onStep, onClose }: { onStep?: (n: number) => 
           <dl className="summary">
             {[
               ['Data', longDay(done.day)],
-              ['Godzina', slotLabel(done.hour)],
+              ['Godzina', slotLabel(done.hour, done.minute ?? 0, done.duration ?? dur)],
               [done.service.includes(',') ? 'Usługi' : 'Usługa', done.service],
+              ...(promo ? [['Cena', `${PROMO.price} zł`]] : []),
               ...(done.email ? [['E-mail', done.email]] : []),
               ['Adres', `Fastline Garage, ${SITE.street}, ${SITE.postal} ${SITE.city}`],
             ].map(([k, v], i) => (

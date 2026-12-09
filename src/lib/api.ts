@@ -60,7 +60,10 @@ export async function rpc<T = any>(fn: string, args: Record<string, unknown> = {
 }
 
 export const pad = (n: number) => String(n).padStart(2, '0');
-export const slotLabel = (h: number) => `${pad(h)}:00–${pad(h + 1)}:00`;
+export const slotLabel = (h: number, m = 0, dur = 60) => {
+  const end = h * 60 + m + dur;
+  return `${pad(h)}:${pad(m)}–${pad(Math.floor(end / 60))}:${pad(end % 60)}`;
+};
 
 const DAYS = ['niedziela', 'poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota'];
 const MONTHS_GEN = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];

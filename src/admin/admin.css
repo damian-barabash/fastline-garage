@@ -187,6 +187,14 @@
 .bk-card.done { border-color: rgba(74,222,128,0.35); background: linear-gradient(135deg, rgba(74,222,128,0.12), rgba(74,222,128,0.03)); }
 .bk-card.done::before { background: #4ade80; }
 .bk-card.no_show { opacity: 0.55; }
+.half-pair { display: grid; grid-template-rows: 1fr 1fr; gap: 4px; height: 100%; min-height: 70px; }
+.bk-card.half, .slot-empty.half, .slot-blocked.half { min-height: 33px; padding: 5px 10px; }
+.bk-card.half b { font-size: 0.8rem; }
+.bk-card.half b .t { color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 4px; }
+.bk-card.half small { font-size: 0.7rem; }
+.bk-card.half .unseen { top: 6px; right: 6px; }
+.slot-empty.half { display: flex; align-items: center; justify-content: center; gap: 6px; border-color: var(--line); font-size: 0.72rem; }
+.slot-empty.half svg { width: 14px; opacity: 0.5; }
 .bk-card .unseen { position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--red-2); box-shadow: 0 0 0 3px rgba(237,27,40,0.25); }
 .closed-day { padding: 48px 20px; text-align: center; color: var(--muted); }
 .legend { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px; font-size: 0.78rem; color: var(--dim); }

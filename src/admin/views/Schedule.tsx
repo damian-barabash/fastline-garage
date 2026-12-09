@@ -116,10 +116,29 @@ export default function Schedule({ tick, query, onBooking, onChanged }: { tick: 
                     </div>
                     {Array.from({ length: cur.stations }, (_, si) => {
                       const s = si + 1;
-                      const b = dayBookings.find((x: any) => x.hour === h && x.station === s);
+                      const inCell = dayBookings.filter((x: any) => x.hour === h && x.station === s);
+                      const b = inCell.find((x: any) => (x.duration ?? 60) === 60);
+                      const halves = !b && inCell.length > 0;
                       return (
                         <div key={s} className="slot-cell">
-                          {b ? (
+                          {halves ? (
+                            <div className="half-pair">
+                              {[0, 30].map((m) => {
+                                const hb = inCell.find((x: any) => (x.minute ?? 0) === m);
+                                return hb ? (
+                                  <motion.button key={m} layoutId={`bk-${hb.id}`} className={`bk-card half ${hb.source} ${hb.status}`} onClick={() => onBooking(hb)} whileTap={{ scale: 0.97 }}>
+                                    {!hb.seen && hb.source === 'online' && <span className="unseen" />}
+                                    <b><span className="t">{pad(h)}:{pad(m)}</span> {hb.name}</b>
+                                    <small>{hb.kind === 'przeglad' ? 'Przegląd' : hb.service} · {hb.car || hb.phone}</small>
+                                  </motion.button>
+                                ) : s > cap ? (
+                                  <div key={m} className="slot-blocked half">{block?.reason || 'zablokowane'}</div>
+                                ) : (
+                                  <button key={m} className="slot-empty half" onClick={() => onBooking({ day, hour: h, minute: m, station: s, kind: 'przeglad', service: 'Przegląd przed Świętami' })} aria-label={`Dodaj przegląd ${pad(h)}:${pad(m)}, stanowisko ${s}`}><Icon name="plus" /><span>{pad(h)}:{pad(m)}</span></button>
+                                );
+                              })}
+                            </div>
+                          ) : b ? (
                             <motion.button layoutId={`bk-${b.id}`} className={`bk-card ${b.source} ${b.status}`} onClick={() => onBooking(b)} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}>
                               {!b.seen && b.source === 'online' && <span className="unseen" />}
                               <b>{b.name}</b>

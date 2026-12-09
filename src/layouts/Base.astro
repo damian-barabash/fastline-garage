@@ -4,6 +4,7 @@ import '../styles/sections.css';
 import { getImage } from 'astro:assets';
 import imgWulk from '../assets/photos/tire-changer.jpg';
 import imgMech from '../assets/photos/mechanic-engine.jpg';
+import imgPromo from '../assets/photos/engine-belts.jpg';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import CookieBanner from '../components/CookieBanner.astro';
@@ -58,11 +59,12 @@ const business = {
   },
 };
 const jsonLd = [business, ...schema];
-const [iw, im] = await Promise.all([
+const [iw, im, ip] = await Promise.all([
   getImage({ src: imgWulk, width: 720, format: 'webp', quality: 65 }),
   getImage({ src: imgMech, width: 720, format: 'webp', quality: 65 }),
+  getImage({ src: imgPromo, width: 1200, format: 'webp', quality: 65 }),
 ]);
-const bookingImages = { wulk: iw.src, mech: im.src };
+const bookingImages = { wulk: iw.src, mech: im.src, promo: ip.src };
 const TREAD = 40;
 const R = 146;
 ---
@@ -98,7 +100,8 @@ const R = 146;
       (function () {
         var d = document.documentElement, seen = false;
         try { seen = sessionStorage.getItem('fg_pl') === '1'; } catch (e) {}
-        if (seen || matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('no-pl', 'is-ready');
+        // telefony (ruch z Facebooka) — bez preloadera; desktop — tylko krótki błysk przy pierwszej wizycie
+        if (seen || matchMedia('(prefers-reduced-motion: reduce), (max-width: 899px), (pointer: coarse)').matches) d.classList.add('no-pl', 'is-ready');
       })();
     </script>
     {!bare && (
